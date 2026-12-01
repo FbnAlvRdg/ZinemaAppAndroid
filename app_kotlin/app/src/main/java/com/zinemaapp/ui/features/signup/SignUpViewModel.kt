@@ -17,20 +17,25 @@ class SignUpViewModel @Inject constructor(private val registerUseCase: RegisterU
     ViewModel() {
     var username by mutableStateOf("")
         private set
+
     var email by mutableStateOf("")
         private set
+
     var password by mutableStateOf("")
         private set
+
     var confirmPassword by mutableStateOf("")
         private set
+
     var phone by mutableStateOf("")
         private set
-    var checkedRememberMe by mutableStateOf(false)
-        private set
+
     var checkedTerms by mutableStateOf(false)
         private set
+
     var uiState by mutableStateOf(UiState())
         private set
+
     var registerSuccess by mutableStateOf(false)
         private set
 
@@ -54,10 +59,6 @@ class SignUpViewModel @Inject constructor(private val registerUseCase: RegisterU
         phone = value
     }
 
-    fun onCheckedRememberMeChange() {
-        checkedRememberMe = !checkedRememberMe
-    }
-
     fun onCheckedTermsChange() {
         checkedTerms = !checkedTerms
     }
@@ -79,14 +80,13 @@ class SignUpViewModel @Inject constructor(private val registerUseCase: RegisterU
         }
     }
 
-    fun clean(){
+    fun clean() {
         email = ""
         username = ""
         password = ""
         confirmPassword = ""
         phone = ""
         checkedTerms = false
-        checkedRememberMe = false
     }
 
     fun cleanError() {

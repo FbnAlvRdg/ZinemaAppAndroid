@@ -238,25 +238,7 @@ fun SignUpScreen(navigator: Navigator) {
                 )
             }
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Checkbox(
-                    checked = viewModel.checkedRememberMe,
-                    onCheckedChange = { viewModel.onCheckedRememberMeChange() },
-                    colors = CheckboxDefaults.colors(
-                        checkedColor = MaterialTheme.colorScheme.primary,
-                        uncheckedColor = MaterialTheme.colorScheme.primary,
-                        checkmarkColor = MaterialTheme.colorScheme.onPrimary
-                    )
-                )
-                Text(
-                    text = "Recuérdame",
-                    color = MaterialTheme.colorScheme.onBackground
-                )
-            }
+            Spacer(modifier = Modifier.height(32.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -375,6 +357,7 @@ fun SignUpScreen(navigator: Navigator) {
             ) {
                 Button(
                     modifier = Modifier.weight(1f),
+                    enabled = viewModel.checkedTerms && !uiState.isLoading,
                     onClick = {
                         if (!checkEmail(viewModel.email)) {
                             alertDialogEmail.value = true
@@ -397,7 +380,7 @@ fun SignUpScreen(navigator: Navigator) {
                         }
 
                         viewModel.register()
-                    },
+                    }
                 ) {
                     Text(
                         text = "Registrarse"
