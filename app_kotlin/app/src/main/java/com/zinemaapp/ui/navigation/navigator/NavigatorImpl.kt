@@ -16,7 +16,7 @@ import com.zinemaapp.ui.navigation.TopRatedSeriesScreenKey
 
 class NavigatorImpl(private val backStack: NavBackStack<NavKey>) : Navigator {
     override fun back() {
-        backStack.removeAt(backStack.lastIndex)
+        if (backStack.size > 1) backStack.removeAt(backStack.lastIndex)
     }
 
     override fun navigateToLogIn() {
@@ -28,15 +28,15 @@ class NavigatorImpl(private val backStack: NavBackStack<NavKey>) : Navigator {
     }
 
     override fun navigateToExplore() {
-        backStack.add(ExploreScreenKey)
+        navigateToMain(ExploreScreenKey)
     }
 
     override fun navigateToMostPopularFilms() {
-        backStack.add(MostPopularScreenKey)
+        navigateToMain(MostPopularScreenKey)
     }
 
     override fun navigateToTopRatedFilms() {
-        backStack.add(TopRatedScreenKey)
+        navigateToMain(TopRatedScreenKey)
     }
 
     override fun navigateToFilmsByGenre() {
@@ -44,10 +44,10 @@ class NavigatorImpl(private val backStack: NavBackStack<NavKey>) : Navigator {
     }
 
     override fun navigateToLists() {
-        backStack.add(ListScreenKey)
+        navigateToMain(ListScreenKey)
     }
 
-    override fun navigateToListItems(listId : Long) {
+    override fun navigateToListItems(listId: Long) {
         backStack.add(ListItemsScreenKey(listId))
     }
 
@@ -60,11 +60,20 @@ class NavigatorImpl(private val backStack: NavBackStack<NavKey>) : Navigator {
         backStack.add(LoginScreenKey)
     }
 
-    override fun navigateToDetailsFilm(id : Int) {
+    override fun navigateToDetailsFilm(id: Int) {
         backStack.add(DetailFilmScreenKey(id))
     }
 
     override fun navigateToDetailsSerie(id: Int) {
         backStack.add(DetailSerieScreenKey(id))
+    }
+
+    private fun navigateToMain(destination: NavKey) {
+        if (backStack.size == 1 && backStack.lastOrNull() == destination) {
+            return
+        }
+
+        backStack.clear()
+        backStack.add(destination)
     }
 }

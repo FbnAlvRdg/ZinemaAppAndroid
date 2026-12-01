@@ -36,6 +36,7 @@ import com.zinemaapp.domain.model.Genre
 import com.zinemaapp.core.error.Error
 import com.zinemaapp.core.error.mapper.toAppError
 import com.zinemaapp.ui.components.bottombar.AppBottomBar
+import com.zinemaapp.ui.components.bottombar.MainDestination
 import com.zinemaapp.ui.components.dialogs.AddToListDialog
 import com.zinemaapp.ui.components.screens.MediaScreen
 import com.zinemaapp.ui.components.topbar.AppTopBar
@@ -225,15 +226,11 @@ fun ExploreScreen(navigator: Navigator) {
         },
         bottomBar = {
             AppBottomBar(
-                onHome = { navigator.navigateToExplore() },
+                selectedDestination = MainDestination.EXPLORE,
+                onExplore = { navigator.navigateToExplore() },
                 onMostPopular = { navigator.navigateToMostPopularFilms() },
                 onTopRated = { navigator.navigateToTopRatedFilms() },
-                onList = { navigator.navigateToLists() },
-                onLogOut = {
-                    viewModel.logOut {
-                        navigator.navigateToLoginClearBackStack()
-                    }
-                }
+                onList = { navigator.navigateToLists() }
             )
         },
         snackbarHost = {

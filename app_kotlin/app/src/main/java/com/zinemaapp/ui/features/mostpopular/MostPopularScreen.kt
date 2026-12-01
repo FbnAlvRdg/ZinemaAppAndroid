@@ -35,6 +35,7 @@ import com.zinemaapp.ui.navigation.navigator.Navigator
 import com.zinemaapp.core.error.Error
 import com.zinemaapp.core.error.mapper.toAppError
 import com.zinemaapp.ui.components.bottombar.AppBottomBar
+import com.zinemaapp.ui.components.bottombar.MainDestination
 import com.zinemaapp.ui.components.screens.MediaScreen
 import com.zinemaapp.ui.components.topbar.AppTopBar
 import com.zinemaapp.ui.model.Media
@@ -220,15 +221,11 @@ fun MostPopularScreen(navigator: Navigator) {
 
         bottomBar = {
             AppBottomBar(
-                onHome = { navigator.navigateToExplore() },
+                selectedDestination = MainDestination.MOST_POPULAR,
+                onExplore = { navigator.navigateToExplore() },
                 onMostPopular = { navigator.navigateToMostPopularFilms() },
                 onTopRated = { navigator.navigateToTopRatedFilms() },
-                onList = { navigator.navigateToLists() },
-                onLogOut = {
-                    viewModel.logOut {
-                        navigator.navigateToLoginClearBackStack()
-                    }
-                }
+                onList = { navigator.navigateToLists() }
             )
         },
         snackbarHost = {
