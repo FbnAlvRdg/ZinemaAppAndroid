@@ -27,7 +27,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
 import com.zinemaapp.core.error.Error
-import com.zinemaapp.ui.components.topbar.AppTopBar
+import com.zinemaapp.ui.components.topbar.SecondaryScreenTopBar
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -83,7 +83,7 @@ fun DetailsSerieScreen(id: Int, navigator: Navigator) {
 
     Scaffold(
         topBar = {
-            AppTopBar(
+            SecondaryScreenTopBar(
                 title = viewModel.header,
                 back = { navigator.back() }
             )

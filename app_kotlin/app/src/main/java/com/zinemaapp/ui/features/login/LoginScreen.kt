@@ -46,7 +46,7 @@ import com.zinemaapp.data.datastore.readEmail
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import com.zinemaapp.core.error.Error
 import com.zinemaapp.ui.components.dialogs.LogInAlertDialog
-import com.zinemaapp.ui.components.topbar.MainTopBar
+import com.zinemaapp.ui.components.topbar.LogInTopBar
 
 
 @Composable
@@ -96,7 +96,7 @@ fun LoginScreen(navigator: Navigator) {
     }
 
     Scaffold(
-        topBar = { MainTopBar(viewModel.title, onAction = { showMessage = true }) },
+        topBar = { LogInTopBar(viewModel.title, onAction = { showMessage = true }) },
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
         }

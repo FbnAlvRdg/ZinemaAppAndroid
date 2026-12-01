@@ -39,8 +39,7 @@ import com.zinemaapp.ui.components.bottombar.AppBottomBar
 import com.zinemaapp.ui.components.bottombar.MainDestination
 import com.zinemaapp.ui.components.dialogs.AddToListDialog
 import com.zinemaapp.ui.components.screens.MediaScreen
-import com.zinemaapp.ui.components.topbar.AppTopBar
-
+import com.zinemaapp.ui.components.topbar.MainScreenTopBar
 import com.zinemaapp.ui.features.lists.ListsViewModel
 import com.zinemaapp.ui.features.lists.items.ListItemViewModel
 import com.zinemaapp.ui.model.Media
@@ -114,7 +113,7 @@ fun ExploreScreen(navigator: Navigator) {
     LaunchedEffect(films?.loadState?.refresh) {
         val loadState = films?.loadState?.refresh
 
-        if (loadState is LoadState.Error){
+        if (loadState is LoadState.Error) {
             val error = loadState.error.toAppError()
 
             val message = when (error) {
@@ -137,7 +136,7 @@ fun ExploreScreen(navigator: Navigator) {
     LaunchedEffect(series?.loadState?.refresh) {
         val loadState = series?.loadState?.refresh
 
-        if (loadState is LoadState.Error){
+        if (loadState is LoadState.Error) {
             val error = loadState.error.toAppError()
 
             val message = when (error) {
@@ -160,7 +159,7 @@ fun ExploreScreen(navigator: Navigator) {
     LaunchedEffect(films?.loadState?.append) {
         val loadState = films?.loadState?.append
 
-        if (loadState is LoadState.Error){
+        if (loadState is LoadState.Error) {
             val error = loadState.error.toAppError()
 
             val message = when (error) {
@@ -183,7 +182,7 @@ fun ExploreScreen(navigator: Navigator) {
     LaunchedEffect(series?.loadState?.append) {
         val loadState = series?.loadState?.append
 
-        if (loadState is LoadState.Error){
+        if (loadState is LoadState.Error) {
             val error = loadState.error.toAppError()
 
             val message = when (error) {
@@ -219,9 +218,13 @@ fun ExploreScreen(navigator: Navigator) {
 
     Scaffold(
         topBar = {
-            AppTopBar(
+            MainScreenTopBar(
                 title = "Explorar",
-                back = { navigator.back() }
+                onLogOut = {
+                    viewModel.logOut {
+                        navigator.navigateToLoginClearBackStack()
+                    }
+                }
             )
         },
         bottomBar = {

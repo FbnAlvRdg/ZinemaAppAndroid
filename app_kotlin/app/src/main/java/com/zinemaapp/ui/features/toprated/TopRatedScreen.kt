@@ -32,7 +32,8 @@ import com.zinemaapp.ui.components.bottombar.AppBottomBar
 import com.zinemaapp.ui.components.bottombar.MainDestination
 import com.zinemaapp.ui.components.dialogs.AddToListDialog
 import com.zinemaapp.ui.components.screens.MediaScreen
-import com.zinemaapp.ui.components.topbar.AppTopBar
+import com.zinemaapp.ui.components.topbar.MainScreenTopBar
+
 import com.zinemaapp.ui.model.Media
 
 
@@ -210,9 +211,13 @@ fun TopRatedScreen(navigator: Navigator) {
 
     Scaffold(
         topBar = {
-            AppTopBar(
+            MainScreenTopBar(
                 title = viewModel.header,
-                back = { navigator.back() }
+                onLogOut = {
+                    viewModel.logOut {
+                        navigator.navigateToLoginClearBackStack()
+                    }
+                }
             )
         },
 
