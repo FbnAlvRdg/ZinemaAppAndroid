@@ -64,6 +64,9 @@ class SignUpViewModel @Inject constructor(private val registerUseCase: RegisterU
     }
 
     fun register() {
+        if (!checkedTerms || uiState.isLoading) {
+            return
+        }
         viewModelScope.launch {
             try {
                 registerUseCase(username, email, password)

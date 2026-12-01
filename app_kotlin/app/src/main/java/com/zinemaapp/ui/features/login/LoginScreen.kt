@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -29,6 +31,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -37,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,6 +61,7 @@ fun LoginScreen(navigator: Navigator) {
     val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
     var alertDialogLogIn by remember { mutableStateOf(false) }
     var showMessage by remember { mutableStateOf(false) }
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val savedEmail = readEmail(context)
@@ -155,7 +160,7 @@ fun LoginScreen(navigator: Navigator) {
                     },
                     placeholder = {
                         Text(
-                            text = "tucorreo@gmail.com"
+                            text = "Introduce tu correo"
 
                         )
                     },
@@ -168,7 +173,8 @@ fun LoginScreen(navigator: Navigator) {
                         focusedBorderColor = MaterialTheme.colorScheme.outline,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
-                    )
+                    ),
+                    singleLine = true
 
                 )
             }
@@ -201,7 +207,22 @@ fun LoginScreen(navigator: Navigator) {
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
                     ),
-                    visualTransformation = PasswordVisualTransformation()
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                passwordVisible = !passwordVisible
+                            }
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    if (passwordVisible) R.drawable.visibility_off_icon else R.drawable.visibility_icon
+                                ),
+                                contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña"
+                            )
+                        }
+                    },
+                    singleLine = true
                 )
             }
 

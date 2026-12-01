@@ -21,6 +21,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -33,12 +34,17 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -58,13 +64,24 @@ import kotlinx.coroutines.launch
 @Composable
 fun SignUpScreen(navigator: Navigator) {
     val viewModel: SignUpViewModel = hiltViewModel()
+
     val uiState = viewModel.uiState
+
     val snackbarHostState = remember { SnackbarHostState() }
+
     val alertDialogEmail = remember { mutableStateOf(false) }
+
     val alertDialogPassword = remember { mutableStateOf(false) }
+
     val alertDialogEqualPas = remember { mutableStateOf(false) }
+
     val context = LocalContext.current
+
     val scroll = rememberScrollState()
+
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
+
+    var confirmPasswordVisible by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(uiState.error) {
         uiState.error?.let { error ->
@@ -108,6 +125,7 @@ fun SignUpScreen(navigator: Navigator) {
         Column(
             modifier = Modifier
                 .fillMaxSize()
+                .padding(paddingValues)
                 .background(MaterialTheme.colorScheme.background)
                 .verticalScroll(scroll),
             horizontalAlignment = Alignment.CenterHorizontally
@@ -115,7 +133,7 @@ fun SignUpScreen(navigator: Navigator) {
             Spacer(modifier = Modifier.height(100.dp))
 
             Text(
-                text = "¡Registrate!",
+                text = "¡Regístrate!",
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onBackground
             )
@@ -138,7 +156,8 @@ fun SignUpScreen(navigator: Navigator) {
                         focusedBorderColor = MaterialTheme.colorScheme.outline,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
-                    )
+                    ),
+                    singleLine = true
                 )
             }
 
@@ -153,7 +172,7 @@ fun SignUpScreen(navigator: Navigator) {
                     onValueChange = viewModel::onUsernameChange,
                     label = {
                         Text(
-                            text = "Username"
+                            text = "Nombre de usuario"
                         )
                     },
                     colors = OutlinedTextFieldDefaults.colors(
@@ -162,7 +181,8 @@ fun SignUpScreen(navigator: Navigator) {
                         focusedBorderColor = MaterialTheme.colorScheme.outline,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
-                    )
+                    ),
+                    singleLine = true
                 )
             }
 
@@ -186,7 +206,23 @@ fun SignUpScreen(navigator: Navigator) {
                         focusedBorderColor = MaterialTheme.colorScheme.outline,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
-                    )
+                    ),
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                passwordVisible = !passwordVisible
+                            }
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    if (passwordVisible) R.drawable.visibility_off_icon else R.drawable.visibility_icon
+                                ),
+                                contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña"
+                            )
+                        }
+                    },
+                    singleLine = true
                 )
             }
 
@@ -210,7 +246,23 @@ fun SignUpScreen(navigator: Navigator) {
                         focusedBorderColor = MaterialTheme.colorScheme.outline,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
-                    )
+                    ),
+                    visualTransformation = if (confirmPasswordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                confirmPasswordVisible = !confirmPasswordVisible
+                            }
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    if (confirmPasswordVisible) R.drawable.visibility_off_icon else R.drawable.visibility_icon
+                                ),
+                                contentDescription = if (confirmPasswordVisible) "Ocultar confirmación contraseña" else "Mostrar confirmación contraseña"
+                            )
+                        }
+                    },
+                    singleLine = true
                 )
             }
 
@@ -234,7 +286,8 @@ fun SignUpScreen(navigator: Navigator) {
                         focusedBorderColor = MaterialTheme.colorScheme.outline,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
-                    )
+                    ),
+                    singleLine = true
                 )
             }
 
