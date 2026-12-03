@@ -22,6 +22,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -490,6 +491,12 @@ fun SignUpScreen(navigator: Navigator) {
                         viewModel.register()
                     }
                 ) {
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    }
                     Text(
                         text = "Registrarse"
                     )
@@ -499,6 +506,7 @@ fun SignUpScreen(navigator: Navigator) {
 
                 Button(
                     modifier = Modifier.weight(1f),
+                    enabled = !uiState.isLoading,
                     onClick = {
                         navigator.back()
                         viewModel.clean()

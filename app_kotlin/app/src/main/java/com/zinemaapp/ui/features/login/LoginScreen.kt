@@ -17,6 +17,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -273,18 +274,26 @@ fun LoginScreen(navigator: Navigator) {
                             viewModel.login()
                         }
                     },
-
+                    enabled = !uiState.isLoading,
                     modifier = Modifier.width(100.dp)
                 ) {
-                    Text(
-                        text = "Log in"
-                    )
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = "Log in"
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(20.dp))
 
                 Button(
                     onClick = { navigator.navigateToSignUp() },
+                    enabled = !uiState.isLoading,
                     modifier = Modifier.width(100.dp)
                 ) {
                     Text(
@@ -311,7 +320,7 @@ fun LoginScreen(navigator: Navigator) {
     LogInAlertDialog(
         show = alertDialogLogIn,
         title = "Error",
-        message = "El email o la contraseña no puede estar vacío",
+        message = "El email y la contraseña son obligatorios",
         onDismiss = { alertDialogLogIn = false }
     )
 
