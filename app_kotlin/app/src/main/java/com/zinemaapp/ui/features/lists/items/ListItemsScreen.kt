@@ -34,7 +34,7 @@ import com.zinemaapp.R
 import com.zinemaapp.ui.components.dialogs.ConfirmationDialog
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import com.zinemaapp.core.error.Error
-import com.zinemaapp.ui.components.topbar.AppTopBar
+import com.zinemaapp.ui.components.topbar.SecondaryScreenTopBar
 
 @Composable
 fun ListItemsScreen(navigator: Navigator, listId: Long) {
@@ -80,7 +80,7 @@ fun ListItemsScreen(navigator: Navigator, listId: Long) {
 
     Scaffold(
         topBar = {
-            AppTopBar(
+            SecondaryScreenTopBar(
                 title = viewModel.header,
                 back = { navigator.back() }
             )

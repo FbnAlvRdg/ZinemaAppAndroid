@@ -10,11 +10,19 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -29,14 +37,20 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -45,18 +59,37 @@ import com.zinemaapp.R
 import com.zinemaapp.data.datastore.readEmail
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import com.zinemaapp.core.error.Error
-import com.zinemaapp.ui.components.dialogs.LogInAlertDialog
-import com.zinemaapp.ui.components.topbar.MainTopBar
+import com.zinemaapp.core.utils.checkEmail
+import com.zinemaapp.ui.components.topbar.LogInTopBar
 
 
 @Composable
 fun LoginScreen(navigator: Navigator) {
     val viewModel: LoginScreenViewModel = hiltViewModel()
+
     val context = LocalContext.current
+
     val uiState = viewModel.uiState
-    val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
-    var alertDialogLogIn by remember { mutableStateOf(false) }
+
+    val focusManager = LocalFocusManager.current
+
+    val scrollState = rememberScrollState()
+
     var showMessage by remember { mutableStateOf(false) }
+
+    val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
+
+    var showValidationErrors by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    val emailHasError = showValidationErrors && !checkEmail(viewModel.email)
+
+    val passwordHasError = showValidationErrors && viewModel.password.isBlank()
+
+    var alertDialogLogIn by remember { mutableStateOf(false) }
+
+    var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val savedEmail = readEmail(context)
@@ -96,7 +129,7 @@ fun LoginScreen(navigator: Navigator) {
     }
 
     Scaffold(
-        topBar = { MainTopBar(viewModel.title, onAction = { showMessage = true }) },
+        topBar = { LogInTopBar(viewModel.title, onAction = { showMessage = true }) },
         snackbarHost = {
             SnackbarHost(hostState = snackbarHostState)
         }
@@ -105,6 +138,8 @@ fun LoginScreen(navigator: Navigator) {
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
+                .imePadding()
+                .verticalScroll(state = scrollState)
                 .background(MaterialTheme.colorScheme.background),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -155,7 +190,7 @@ fun LoginScreen(navigator: Navigator) {
                     },
                     placeholder = {
                         Text(
-                            text = "tucorreo@gmail.com"
+                            text = "Introduce tu correo"
 
                         )
                     },
@@ -168,8 +203,30 @@ fun LoginScreen(navigator: Navigator) {
                         focusedBorderColor = MaterialTheme.colorScheme.outline,
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
-                    )
-
+                    ),
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(
+                                focusDirection = FocusDirection.Down
+                            )
+                        }
+                    ),
+                    isError = emailHasError,
+                    supportingText =
+                        if (emailHasError) {
+                            {
+                                Text(
+                                    text = "Introduce un email válido"
+                                )
+                            }
+                        } else {
+                            null
+                        }
                 )
             }
 
@@ -201,7 +258,41 @@ fun LoginScreen(navigator: Navigator) {
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
                     ),
-                    visualTransformation = PasswordVisualTransformation()
+                    visualTransformation = if (passwordVisible) VisualTransformation.None else PasswordVisualTransformation(),
+                    trailingIcon = {
+                        IconButton(
+                            onClick = {
+                                passwordVisible = !passwordVisible
+                            }
+                        ) {
+                            Icon(
+                                painter = painterResource(
+                                    if (passwordVisible) R.drawable.visibility_off_icon else R.drawable.visibility_icon
+                                ),
+                                contentDescription = if (passwordVisible) "Ocultar contraseña" else "Mostrar contraseña"
+                            )
+                        }
+                    },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            focusManager.clearFocus()
+                        }
+                    ),
+                    isError = passwordHasError,
+                    supportingText = if (passwordHasError) {
+                        {
+                            Text(
+                                text = "Introduce la contraseña"
+                            )
+                        }
+                    } else {
+                        null
+                    }
                 )
             }
 
@@ -214,23 +305,31 @@ fun LoginScreen(navigator: Navigator) {
                 Button(
                     onClick = {
                         if (viewModel.email.isBlank() || viewModel.password.isBlank()) {
-                            alertDialogLogIn = true
+                            showValidationErrors = true
                         } else {
                             viewModel.login()
                         }
                     },
-
+                    enabled = !uiState.isLoading,
                     modifier = Modifier.width(100.dp)
                 ) {
-                    Text(
-                        text = "Log in"
-                    )
+                    if (uiState.isLoading) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            strokeWidth = 2.dp
+                        )
+                    } else {
+                        Text(
+                            text = "Log in"
+                        )
+                    }
                 }
 
                 Spacer(modifier = Modifier.width(20.dp))
 
                 Button(
                     onClick = { navigator.navigateToSignUp() },
+                    enabled = !uiState.isLoading,
                     modifier = Modifier.width(100.dp)
                 ) {
                     Text(
@@ -253,13 +352,6 @@ fun LoginScreen(navigator: Navigator) {
             }
         }
     }
-
-    LogInAlertDialog(
-        show = alertDialogLogIn,
-        title = "Error",
-        message = "El email o la contraseña no puede estar vacío",
-        onDismiss = { alertDialogLogIn = false }
-    )
 
     if (showMessage) {
         AlertDialog(

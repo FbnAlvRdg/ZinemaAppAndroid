@@ -32,10 +32,11 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import com.zinemaapp.R
 import com.zinemaapp.ui.components.bottombar.AppBottomBar
-import com.zinemaapp.ui.components.topbar.AppTopBar
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import com.zinemaapp.core.error.Error
+import com.zinemaapp.ui.components.bottombar.MainDestination
 import com.zinemaapp.ui.components.dialogs.ConfirmationDialog
+import com.zinemaapp.ui.components.topbar.MainScreenTopBar
 
 
 @Composable
@@ -80,22 +81,22 @@ fun ListScreen(navigator: Navigator) {
 
     Scaffold(
         topBar = {
-            AppTopBar(
+            MainScreenTopBar(
                 title = header,
-                back = { navigator.back() }
-            )
-        },
-        bottomBar = {
-            AppBottomBar(
-                onHome = { navigator.navigateToExplore() },
-                onMostPopular = { navigator.navigateToMostPopularFilms() },
-                onTopRated = { navigator.navigateToTopRatedFilms() },
-                onList = { navigator.navigateToLists() },
                 onLogOut = {
                     viewModel.logOut {
                         navigator.navigateToLoginClearBackStack()
                     }
                 }
+            )
+        },
+        bottomBar = {
+            AppBottomBar(
+                selectedDestination = MainDestination.LISTS,
+                onExplore = { navigator.navigateToExplore() },
+                onMostPopular = { navigator.navigateToMostPopularFilms() },
+                onTopRated = { navigator.navigateToTopRatedFilms() },
+                onList = { navigator.navigateToLists() }
             )
         },
         floatingActionButton = {

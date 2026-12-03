@@ -13,8 +13,10 @@ import com.zinemaapp.core.error.Error
 import com.zinemaapp.core.error.mapper.toAppError
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import javax.inject.Inject
+import kotlin.time.Duration.Companion.milliseconds
 
 @HiltViewModel
 class LoginScreenViewModel @Inject constructor(
@@ -49,6 +51,7 @@ class LoginScreenViewModel @Inject constructor(
                 val result = loginUseCase(email, password)
 
                 saveJwt(context, result.token)
+
                 loginSuccess = true
 
             } catch (e: Exception) {

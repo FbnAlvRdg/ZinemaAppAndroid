@@ -1,118 +1,85 @@
 package com.zinemaapp.ui.components.bottombar
 
 
-import androidx.compose.material3.BottomAppBar
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
-import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
 import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.painterResource
 import com.zinemaapp.R
 
-
 @Composable
 fun AppBottomBar(
-    onHome: () -> Unit,
+    selectedDestination: MainDestination,
+    onExplore: () -> Unit,
     onList: () -> Unit,
     onMostPopular: () -> Unit,
-    onTopRated: () -> Unit,
-    onLogOut: () -> Unit
+    onTopRated: () -> Unit
 ) {
-    BottomAppBar(
-        containerColor = MaterialTheme.colorScheme.secondary,
-        contentColor = MaterialTheme.colorScheme.onSecondary
-    ) {
+    NavigationBar {
         NavigationBarItem(
-            selected = false,
-            onClick = {},
+            selected = selectedDestination == MainDestination.EXPLORE,
+            onClick = onExplore,
             icon = {
-                IconButton(
-                    onClick = { onHome() },
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    )
-                ) {
-                    Icon(
-                        painter = painterResource(R.drawable.home_icon),
-                        contentDescription = "Home"
-                    )
-                }
-            }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = {},
-            icon = {
-                IconButton(
-                    onClick = { onMostPopular() },
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    )
-                ) {
-                    Icon(
-                        painterResource(R.drawable.most_popular_icon),
-                        contentDescription = "Most Popular"
-
-                    )
-                }
-            }
-        )
-        NavigationBarItem(
-            selected = false,
-            onClick = {},
-            icon = {
-                IconButton(
-                    onClick = { onTopRated() },
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    )
-                ) {
-                    Icon(
-                        painterResource(R.drawable.top_rated_icon),
-                        contentDescription = "Top Rated"
-                    )
-                }
+                Icon(
+                    painter = painterResource(R.drawable.home_icon),
+                    contentDescription = null
+                )
+            },
+            label = {
+                Text(
+                    text = "Explorar"
+                )
             }
         )
 
         NavigationBarItem(
-            selected = false,
-            onClick = {},
+            selected = selectedDestination == MainDestination.MOST_POPULAR,
+            onClick = onMostPopular,
             icon = {
-                IconButton(
-                    onClick = { onList() },
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    )
-                ) {
-                    Icon(
-                        painterResource(R.drawable.lists_icon),
-                        contentDescription = "Lists"
-                    )
-                }
+                Icon(
+                    painter = painterResource(R.drawable.most_popular_icon),
+                    contentDescription = null
+                )
+            },
+            label = {
+                Text(
+                    text = "Populares"
+                )
             }
         )
 
         NavigationBarItem(
-            selected = false,
-            onClick = {},
+            selected = selectedDestination == MainDestination.TOP_RATED,
+            onClick = onTopRated,
             icon = {
-                IconButton(
-                    onClick = { onLogOut() },
-                    colors = IconButtonDefaults.iconButtonColors(
-                        contentColor = MaterialTheme.colorScheme.onSecondary
-                    )
-                ) {
-                    Icon(
-                        painterResource(R.drawable.log_out_icon),
-                        contentDescription = "Log out"
-                    )
-                }
+                Icon(
+                    painter = painterResource(R.drawable.top_rated_icon),
+                    contentDescription = null
+                )
+            },
+            label = {
+                Text(
+                    text = "Mejor Valoradas"
+                )
             }
         )
 
-
+        NavigationBarItem(
+            selected = selectedDestination == MainDestination.LISTS,
+            onClick = onList,
+            icon = {
+                Icon(
+                    painter = painterResource(R.drawable.lists_icon),
+                    contentDescription = null
+                )
+            },
+            label = {
+                Text(
+                    text = "Listas"
+                )
+            }
+        )
     }
 }

@@ -26,7 +26,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
-import com.zinemaapp.ui.components.topbar.AppTopBar
+import com.zinemaapp.ui.components.topbar.SecondaryScreenTopBar
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import com.zinemaapp.core.error.Error
 import java.time.format.DateTimeFormatter
@@ -82,7 +82,7 @@ fun DetailFilmScreen(id: Int, navigator: Navigator) {
 
     Scaffold(
         topBar = {
-            AppTopBar(
+            SecondaryScreenTopBar(
                 title = viewModel.header,
                 back = { navigator.back() }
             )

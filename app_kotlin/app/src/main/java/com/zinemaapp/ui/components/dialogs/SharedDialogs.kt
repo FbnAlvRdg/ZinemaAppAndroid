@@ -14,33 +14,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.zinemaapp.domain.model.ListResponse
 
-
-@Composable
-fun LogInAlertDialog(
-    show: Boolean,
-    title: String,
-    message: String,
-    onDismiss: () -> Unit
-) {
-    if (show) {
-        AlertDialog(
-            onDismissRequest = onDismiss,
-            title = {
-                Text(title)
-            },
-            text = {
-                Text(message)
-            },
-            confirmButton = {
-                TextButton(onClick = onDismiss) {
-                    Text("OK")
-
-                }
-            }
-        )
-    }
-}
-
 @Composable
 fun ConfirmationDialog(
     show: Boolean,
