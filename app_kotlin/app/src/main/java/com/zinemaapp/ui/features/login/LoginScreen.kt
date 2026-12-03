@@ -10,11 +10,14 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -56,7 +59,7 @@ import com.zinemaapp.R
 import com.zinemaapp.data.datastore.readEmail
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import com.zinemaapp.core.error.Error
-import com.zinemaapp.ui.components.dialogs.LogInAlertDialog
+import com.zinemaapp.core.utils.checkEmail
 import com.zinemaapp.ui.components.topbar.LogInTopBar
 
 
@@ -70,9 +73,19 @@ fun LoginScreen(navigator: Navigator) {
 
     val focusManager = LocalFocusManager.current
 
+    val scrollState = rememberScrollState()
+
     var showMessage by remember { mutableStateOf(false) }
 
     val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
+
+    var showValidationErrors by rememberSaveable {
+        mutableStateOf(false)
+    }
+
+    val emailHasError = showValidationErrors && !checkEmail(viewModel.email)
+
+    val passwordHasError = showValidationErrors && viewModel.password.isBlank()
 
     var alertDialogLogIn by remember { mutableStateOf(false) }
 
@@ -125,6 +138,8 @@ fun LoginScreen(navigator: Navigator) {
             modifier = Modifier
                 .padding(innerPadding)
                 .fillMaxSize()
+                .imePadding()
+                .verticalScroll(state = scrollState)
                 .background(MaterialTheme.colorScheme.background),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
@@ -200,7 +215,18 @@ fun LoginScreen(navigator: Navigator) {
                                 focusDirection = FocusDirection.Down
                             )
                         }
-                    )
+                    ),
+                    isError = emailHasError,
+                    supportingText =
+                        if (emailHasError) {
+                            {
+                                Text(
+                                    text = "Introduce un email válido"
+                                )
+                            }
+                        } else {
+                            null
+                        }
                 )
             }
 
@@ -256,7 +282,17 @@ fun LoginScreen(navigator: Navigator) {
                         onDone = {
                             focusManager.clearFocus()
                         }
-                    )
+                    ),
+                    isError = passwordHasError,
+                    supportingText = if (passwordHasError) {
+                        {
+                            Text(
+                                text = "Introduce la contraseña"
+                            )
+                        }
+                    } else {
+                        null
+                    }
                 )
             }
 
@@ -269,7 +305,7 @@ fun LoginScreen(navigator: Navigator) {
                 Button(
                     onClick = {
                         if (viewModel.email.isBlank() || viewModel.password.isBlank()) {
-                            alertDialogLogIn = true
+                            showValidationErrors = true
                         } else {
                             viewModel.login()
                         }
@@ -316,13 +352,6 @@ fun LoginScreen(navigator: Navigator) {
             }
         }
     }
-
-    LogInAlertDialog(
-        show = alertDialogLogIn,
-        title = "Error",
-        message = "El email y la contraseña son obligatorios",
-        onDismiss = { alertDialogLogIn = false }
-    )
 
     if (showMessage) {
         AlertDialog(

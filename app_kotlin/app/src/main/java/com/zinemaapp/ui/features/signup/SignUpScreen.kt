@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,7 +18,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
@@ -34,7 +34,6 @@ import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,7 +44,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
@@ -69,6 +67,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
+
 @Composable
 fun SignUpScreen(navigator: Navigator) {
     val viewModel: SignUpViewModel = hiltViewModel()
@@ -79,11 +78,23 @@ fun SignUpScreen(navigator: Navigator) {
 
     val snackbarHostState = remember { SnackbarHostState() }
 
-    val alertDialogEmail = remember { mutableStateOf(false) }
+    var showValidationErrors by rememberSaveable {
+        mutableStateOf(false)
+    }
 
-    val alertDialogPassword = remember { mutableStateOf(false) }
+    val emailHasError = showValidationErrors && !checkEmail(viewModel.email)
 
-    val alertDialogEqualPas = remember { mutableStateOf(false) }
+    val passwordHasError = showValidationErrors && !checkPassword(viewModel.password)
+
+    val confirmPasswordHasError = showValidationErrors && !checkEqualPassword(
+        viewModel.password, viewModel.confirmPassword
+    )
+
+    val formIsValid =
+        checkEmail(viewModel.email) && checkPassword(viewModel.password) && checkEqualPassword(
+            viewModel.password,
+            viewModel.confirmPassword
+        )
 
     val context = LocalContext.current
 
@@ -122,7 +133,10 @@ fun SignUpScreen(navigator: Navigator) {
     }
 
     LaunchedEffect(viewModel.registerSuccess) {
-        if (viewModel.registerSuccess) navigator.back()
+        if (viewModel.registerSuccess) {
+            viewModel.clean()
+            navigator.back()
+        }
     }
 
     Scaffold(
@@ -137,6 +151,7 @@ fun SignUpScreen(navigator: Navigator) {
                 .fillMaxSize()
                 .padding(paddingValues)
                 .background(MaterialTheme.colorScheme.background)
+                .imePadding()
                 .verticalScroll(scroll),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
@@ -176,7 +191,17 @@ fun SignUpScreen(navigator: Navigator) {
                         onNext = {
                             focusManager.moveFocus(focusDirection = FocusDirection.Down)
                         }
-                    )
+                    ),
+                    isError = emailHasError,
+                    supportingText = if (emailHasError) {
+                        {
+                            Text(
+                                text = "El email no es válido"
+                            )
+                        }
+                    } else {
+                        null
+                    }
                 )
             }
 
@@ -260,7 +285,17 @@ fun SignUpScreen(navigator: Navigator) {
                                 focusDirection = FocusDirection.Down
                             )
                         }
-                    )
+                    ),
+                    isError = passwordHasError,
+                    supportingText = if (passwordHasError) {
+                        {
+                            Text(
+                                text = "Debe tener entre 6 y 16 caracteres"
+                            )
+                        }
+                    } else {
+                        null
+                    }
                 )
             }
 
@@ -309,7 +344,17 @@ fun SignUpScreen(navigator: Navigator) {
                         onNext = {
                             focusManager.moveFocus(focusDirection = FocusDirection.Down)
                         }
-                    )
+                    ),
+                    isError = confirmPasswordHasError,
+                    supportingText = if (confirmPasswordHasError) {
+                        {
+                            Text(
+                                text = "Las contraseñas no coinciden"
+                            )
+                        }
+                    } else {
+                        null
+                    }
                 )
             }
 
@@ -347,7 +392,7 @@ fun SignUpScreen(navigator: Navigator) {
                 )
             }
 
-            Spacer(modifier = Modifier.height(32.dp))
+            Spacer(modifier = Modifier.height(16.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -369,8 +414,6 @@ fun SignUpScreen(navigator: Navigator) {
                     color = MaterialTheme.colorScheme.onBackground
                 )
             }
-
-            Spacer(modifier = Modifier.height(32.dp))
 
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -468,21 +511,13 @@ fun SignUpScreen(navigator: Navigator) {
                     modifier = Modifier.weight(1f),
                     enabled = viewModel.checkedTerms && !uiState.isLoading,
                     onClick = {
-                        if (!checkEmail(viewModel.email)) {
-                            alertDialogEmail.value = true
+                        showValidationErrors = true
+
+                        if (!formIsValid) {
                             return@Button
                         }
 
-                        if (!checkPassword(viewModel.password)) {
-                            alertDialogPassword.value = true
-
-                            return@Button
-                        }
-
-                        if (!checkEqualPassword(viewModel.password, viewModel.confirmPassword)) {
-                            alertDialogEqualPas.value = true
-                            return@Button
-                        }
+                        focusManager.clearFocus()
 
                         CoroutineScope(Dispatchers.IO).launch {
                             saveEmail(context, viewModel.email)
@@ -522,81 +557,6 @@ fun SignUpScreen(navigator: Navigator) {
                 }
             }
         }
-    }
-
-    if (alertDialogEmail.value) {
-        AlertDialog(
-            onDismissRequest = { alertDialogEmail.value = false },
-            title = {
-                Text(
-                    text = "ERROR"
-                )
-            },
-            text = {
-                Text(
-                    text = "El email introducido NO es válido"
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    alertDialogEmail.value = false
-                }) {
-                    Text(
-                        text = "OK"
-                    )
-                }
-            }
-        )
-    }
-
-    if (alertDialogPassword.value) {
-        AlertDialog(
-            onDismissRequest = { alertDialogPassword.value = false },
-            title = {
-                Text(
-                    text = "ERROR"
-                )
-            },
-            text = {
-                Text(
-                    text = "La contraseña introducida NO es válida"
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    alertDialogPassword.value = false
-                }) {
-                    Text(
-                        text = "OK"
-                    )
-                }
-            }
-        )
-    }
-
-    if (alertDialogEqualPas.value) {
-        AlertDialog(
-            onDismissRequest = { alertDialogEqualPas.value = false },
-            title = {
-                Text(
-                    text = "ERROR"
-                )
-            },
-            text = {
-                Text(
-                    text = "Las contraseñas NO coinciden"
-                )
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    alertDialogEqualPas.value = false
-                }) {
-                    Text(
-                        text = "OK"
-                    )
-                }
-            }
-        )
     }
 }
 

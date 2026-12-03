@@ -69,8 +69,12 @@ class SignUpViewModel @Inject constructor(private val registerUseCase: RegisterU
         }
         viewModelScope.launch {
             try {
+                uiState = uiState.copy(isLoading = true)
+
                 registerUseCase(username, email, password)
+
                 registerSuccess = true
+
             } catch (e: Exception) {
                 uiState = uiState.copy(
                     error = e.toAppError()
@@ -90,6 +94,7 @@ class SignUpViewModel @Inject constructor(private val registerUseCase: RegisterU
         confirmPassword = ""
         phone = ""
         checkedTerms = false
+        registerSuccess = false
     }
 
     fun cleanError() {
