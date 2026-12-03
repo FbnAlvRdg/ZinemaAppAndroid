@@ -14,6 +14,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -41,8 +43,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusManager
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -66,6 +73,8 @@ fun SignUpScreen(navigator: Navigator) {
     val viewModel: SignUpViewModel = hiltViewModel()
 
     val uiState = viewModel.uiState
+
+    val focusManager = LocalFocusManager.current
 
     val snackbarHostState = remember { SnackbarHostState() }
 
@@ -157,7 +166,16 @@ fun SignUpScreen(navigator: Navigator) {
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
                     ),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(focusDirection = FocusDirection.Down)
+                        }
+                    )
                 )
             }
 
@@ -182,7 +200,15 @@ fun SignUpScreen(navigator: Navigator) {
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
                     ),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(focusDirection = FocusDirection.Down)
+                        }
+                    )
                 )
             }
 
@@ -222,7 +248,18 @@ fun SignUpScreen(navigator: Navigator) {
                             )
                         }
                     },
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(
+                                focusDirection = FocusDirection.Down
+                            )
+                        }
+                    )
                 )
             }
 
@@ -262,7 +299,16 @@ fun SignUpScreen(navigator: Navigator) {
                             )
                         }
                     },
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(focusDirection = FocusDirection.Down)
+                        }
+                    )
                 )
             }
 
@@ -287,7 +333,16 @@ fun SignUpScreen(navigator: Navigator) {
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
                     ),
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Phone,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            focusManager.clearFocus()
+                        }
+                    )
                 )
             }
 

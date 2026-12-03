@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
@@ -35,10 +37,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.text.style.TextAlign
@@ -56,11 +62,19 @@ import com.zinemaapp.ui.components.topbar.LogInTopBar
 @Composable
 fun LoginScreen(navigator: Navigator) {
     val viewModel: LoginScreenViewModel = hiltViewModel()
+
     val context = LocalContext.current
+
     val uiState = viewModel.uiState
-    val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
-    var alertDialogLogIn by remember { mutableStateOf(false) }
+
+    val focusManager = LocalFocusManager.current
+
     var showMessage by remember { mutableStateOf(false) }
+
+    val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
+
+    var alertDialogLogIn by remember { mutableStateOf(false) }
+
     var passwordVisible by rememberSaveable { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
@@ -174,8 +188,18 @@ fun LoginScreen(navigator: Navigator) {
                         unfocusedBorderColor = MaterialTheme.colorScheme.outline,
                         focusedPlaceholderColor = MaterialTheme.colorScheme.outline
                     ),
-                    singleLine = true
-
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Email,
+                        imeAction = ImeAction.Next
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onNext = {
+                            focusManager.moveFocus(
+                                focusDirection = FocusDirection.Down
+                            )
+                        }
+                    )
                 )
             }
 
@@ -222,7 +246,16 @@ fun LoginScreen(navigator: Navigator) {
                             )
                         }
                     },
-                    singleLine = true
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(
+                        keyboardType = KeyboardType.Password,
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            focusManager.clearFocus()
+                        }
+                    )
                 )
             }
 
