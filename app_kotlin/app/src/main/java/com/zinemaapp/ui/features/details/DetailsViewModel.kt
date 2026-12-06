@@ -24,21 +24,36 @@ class DetailsViewModel @Inject constructor(
     ViewModel() {
 
     var header = "Detalles"
+
     var film by mutableStateOf<Film?>(null)
         private set
+
     var serie by mutableStateOf<TvSerie?>(null)
         private set
-    var uiState by mutableStateOf(UiState())
+
+    var uiState by mutableStateOf(UiState(isLoading = true))
         private set
 
+    var filmHasLoadedSuccessfully by mutableStateOf(false)
+        private set
+
+    var serieHasLoadedSuccessfully by mutableStateOf(false)
+        private set
 
     fun loadFilm(id: Int) {
+        if (film?.id != id) {
+            film = null
+            filmHasLoadedSuccessfully = false
+        }
         viewModelScope.launch {
             try {
                 uiState = uiState.copy(
-                    isLoading = true
+                    isLoading = true,
+                    error = null
                 )
+
                 film = getFilmsByIdUseCase(id)
+                filmHasLoadedSuccessfully = true
 
             } catch (e: Exception) {
                 uiState = uiState.copy(
@@ -53,12 +68,19 @@ class DetailsViewModel @Inject constructor(
     }
 
     fun loadSerie(id: Int) {
+        if (serie?.id != id) {
+            serie = null
+            serieHasLoadedSuccessfully = false
+        }
         viewModelScope.launch {
             try {
                 uiState = uiState.copy(
-                    isLoading = true
+                    isLoading = true,
+                    error = null
                 )
+
                 serie = getSerieByIdUseCase(id)
+                serieHasLoadedSuccessfully = true
 
             } catch (e: Exception) {
                 uiState = uiState.copy(
@@ -72,7 +94,7 @@ class DetailsViewModel @Inject constructor(
         }
     }
 
-    fun clearError(){
+    fun clearError() {
         uiState = uiState.copy(
             error = null
         )

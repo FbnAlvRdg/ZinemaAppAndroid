@@ -29,17 +29,22 @@ class ListItemViewModel @Inject constructor(
         private set
     var confirmation by mutableStateOf<String?>(null)
         private set
-    var uiState by mutableStateOf(UiState())
+
+    var uiState by mutableStateOf(UiState(isLoading = true))
+        private set
+
+    var hasLoadedSuccessfully by mutableStateOf(false)
         private set
 
     fun loadItems(listId: Long) {
         viewModelScope.launch {
             try {
                 uiState = uiState.copy(
-                    isLoading = true
+                    isLoading = true,
+                    error = null
                 )
-                val result = getItemsUseCase(listId)
-                items = result
+                items = getItemsUseCase(listId)
+                hasLoadedSuccessfully = true
             } catch (e: Exception) {
                 uiState = uiState.copy(
                     error = e.toAppError()

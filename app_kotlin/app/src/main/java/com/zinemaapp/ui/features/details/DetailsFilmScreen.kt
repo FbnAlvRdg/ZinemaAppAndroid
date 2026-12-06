@@ -14,8 +14,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -26,59 +28,53 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import coil.compose.AsyncImage
+import com.zinemaapp.core.error.toUserMessage
+import com.zinemaapp.ui.components.state.EmptyScreenState
+import com.zinemaapp.ui.components.state.ErrorScreenState
+import com.zinemaapp.ui.components.state.LoadingScreenState
 import com.zinemaapp.ui.components.topbar.SecondaryScreenTopBar
 import com.zinemaapp.ui.navigation.navigator.Navigator
-import com.zinemaapp.core.error.Error
+import java.nio.file.WatchEvent
 import java.time.format.DateTimeFormatter
 
 
 @Composable
 fun DetailFilmScreen(id: Int, navigator: Navigator) {
     val scroll = rememberScrollState()
+
     val viewModel: DetailsViewModel = hiltViewModel()
+
+    val film = viewModel.film
+
     val uiState = viewModel.uiState
+
     val snackbarHostState = remember { SnackbarHostState() }
 
     LaunchedEffect(id) {
         viewModel.loadFilm(id)
     }
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let { error ->
-            val message = when (error) {
-                Error.CONNECTION_ERROR ->
-                    "No se ha podido conectar con el servidor"
+    LaunchedEffect(
+        uiState.error,
+        viewModel.filmHasLoadedSuccessfully
+    ) {
+        val error = uiState.error
 
-                Error.NOT_FOUND ->
-                    "No se ha encontrado la película"
+        if (error != null && viewModel.filmHasLoadedSuccessfully && film != null) {
+            val result = snackbarHostState.showSnackbar(
+                message = error.toUserMessage(),
+                actionLabel = "Actualizar",
+                withDismissAction = true,
+                duration = SnackbarDuration.Indefinite
+            )
 
-                Error.SERVER_ERROR ->
-                    "El servidor no está disponible"
-
-                Error.UNAUTHORIZED ->
-                    "Tu sesión ha caducado"
-
-                Error.FORBIDDEN ->
-                    "No tienes permisos para acceder"
-
-                Error.VALIDATION_ERROR ->
-                    "Los datos no son válidos"
-
-                Error.CONFLICT ->
-                    "Se ha producido un conflicto"
-
-                Error.INVALID_CREDENTIALS ->
-                    "Las credenciales no son correctas"
-
-                Error.UNKNOWN ->
-                    "Ha ocurrido un error inesperado"
-            }
-            snackbarHostState.showSnackbar(message)
             viewModel.clearError()
+
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.loadFilm(id)
+            }
         }
     }
-
-    val film = viewModel.film
 
     Scaffold(
         topBar = {
@@ -90,117 +86,151 @@ fun DetailFilmScreen(id: Int, navigator: Navigator) {
         snackbarHost = { SnackbarHost(hostState = snackbarHostState) }
 
     ) { innerPadding ->
-        Column(
-            modifier = Modifier
-                .fillMaxSize()
-                .padding(innerPadding)
-                .verticalScroll(state = scroll)
-        ) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .padding(16.dp)
-                        .weight(1f)
-                        .fillMaxHeight()
-                ) {
-                    AsyncImage(
-                        model = film?.poster,
-                        contentDescription = null,
-                        modifier = Modifier
-                            .width(200.dp)
-                            .aspectRatio(2f / 3f)
-                    )
-                }
-
-                Column(
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                        .padding(16.dp),
-                    horizontalAlignment = Alignment.Start
-                ) {
-                    film?.title?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.titleMedium,
-                            textAlign = TextAlign.Center
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "Géneros",
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    film?.genres?.joinToString(", ") { genre -> genre.name }?.let {
-                        Text(
-                            text = it,
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "Actores",
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    film?.actors?.let {
-                        Text(
-                            text = it.joinToString(", ") { actor -> actor.name },
-                            style = MaterialTheme.typography.labelSmall
-                        )
-                    }
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "Lanzamiento",
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    Text(
-                        text = film?.releaseDate?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                            ?: "-",
-                        style = MaterialTheme.typography.labelSmall
-                    )
-
-                    Spacer(modifier = Modifier.height(8.dp))
-
-                    Text(
-                        text = "Valoración",
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                    Text(
-                        text = "⭐ ${film?.rating ?: "-"}",
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
+        when {
+            uiState.isLoading && !viewModel.filmHasLoadedSuccessfully -> {
+                LoadingScreenState(
+                    modifier = Modifier.padding(innerPadding)
+                )
             }
 
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(16.dp)
-            ) {
-
-                Text(
-                    text = "Sinopsis",
-                    style = MaterialTheme.typography.titleSmall
+            uiState.error != null && !viewModel.filmHasLoadedSuccessfully -> {
+                ErrorScreenState(
+                    message = uiState.error.toUserMessage(),
+                    onRetry = {
+                        viewModel.loadFilm(id)
+                    },
+                    modifier = Modifier.padding(innerPadding)
                 )
+            }
 
-                film?.synopsis?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        textAlign = TextAlign.Justify
+            film == null -> {
+                EmptyScreenState(
+                    title = "No se ha encontrado la película",
+                    message = null,
+                    modifier = Modifier.padding(innerPadding)
+                )
+            }
 
-                    )
+            else -> {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(innerPadding)
+                        .verticalScroll(state = scroll)
+                ) {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                    ) {
+                        Column(
+                            modifier = Modifier
+                                .padding(16.dp)
+                                .weight(1f)
+                        ) {
+                            AsyncImage(
+                                model = film.poster,
+                                contentDescription = null,
+                                modifier = Modifier
+                                    .width(200.dp)
+                                    .aspectRatio(2f / 3f)
+                            )
+                        }
+
+                        Column(
+                            modifier = Modifier
+                                .weight(1f)
+                                .padding(16.dp),
+                            horizontalAlignment = Alignment.Start
+                        ) {
+                            Text(
+                                text = film.title,
+                                style = MaterialTheme.typography.titleMedium,
+                                textAlign = TextAlign.Center
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                text = "Géneros",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+
+                            Text(
+                                text = film.genres.takeIf {
+                                    it.isNotEmpty()
+                                }?.joinToString(", ") { genre ->
+                                    genre.name
+                                } ?: "No disponible",
+                                style = MaterialTheme.typography.labelSmall
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                text = "Actores",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+
+                            Text(
+                                text = film.actors.takeIf {
+                                    it.isNotEmpty()
+                                }?.joinToString(", ") { actor ->
+                                    actor.name
+                                } ?: "No disponible",
+                                style = MaterialTheme.typography.labelSmall
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                text = "Lanzamiento",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Text(
+                                text = film.releaseDate?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                                    ?: "-",
+                                style = MaterialTheme.typography.labelSmall
+                            )
+
+                            Spacer(modifier = Modifier.height(8.dp))
+
+                            Text(
+                                text = "Valoración",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                            Text(
+                                text = "⭐ ${film.rating}",
+                                style = MaterialTheme.typography.labelSmall
+                            )
+                        }
+                    }
+
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(16.dp)
+                    ) {
+
+                        Text(
+                            text = "Sinopsis",
+                            style = MaterialTheme.typography.titleSmall
+                        )
+
+                        film.synopsis?.let {
+                            Text(
+                                text = it,
+                                style = MaterialTheme.typography.bodyMedium,
+                                textAlign = TextAlign.Justify
+
+                            )
+                        }
+                    }
                 }
             }
         }
     }
 }
+
+
+
+
