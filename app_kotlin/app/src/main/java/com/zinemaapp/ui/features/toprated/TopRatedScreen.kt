@@ -1,25 +1,35 @@
 package com.zinemaapp.ui.features.toprated
 
 import android.widget.Toast
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.paging.LoadState
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -28,10 +38,14 @@ import com.zinemaapp.ui.features.lists.items.ListItemViewModel
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import com.zinemaapp.core.error.Error
 import com.zinemaapp.core.error.mapper.toAppError
+import com.zinemaapp.core.error.toUserMessage
 import com.zinemaapp.ui.components.bottombar.AppBottomBar
 import com.zinemaapp.ui.components.bottombar.MainDestination
 import com.zinemaapp.ui.components.dialogs.AddToListDialog
 import com.zinemaapp.ui.components.screens.MediaScreen
+import com.zinemaapp.ui.components.state.EmptyScreenState
+import com.zinemaapp.ui.components.state.ErrorScreenState
+import com.zinemaapp.ui.components.state.LoadingScreenState
 import com.zinemaapp.ui.components.topbar.MainScreenTopBar
 
 import com.zinemaapp.ui.model.Media
@@ -103,95 +117,39 @@ fun TopRatedScreen(navigator: Navigator) {
         }
     }
 
-    LaunchedEffect(films?.loadState?.refresh) {
-        val loadState = films?.loadState?.refresh
+    LaunchedEffect(selectedTab, films?.loadState?.refresh) {
+        val pagingItems = films
+        val refreshState = films?.loadState?.refresh
 
-        if (loadState is LoadState.Error) {
-            val error = loadState.error.toAppError()
-
-            val message = when (error) {
-                Error.CONNECTION_ERROR -> "Se ha producido un error de conexión"
-
-                Error.SERVER_ERROR -> "Se ha producido un error en el servidor"
-
-                Error.NOT_FOUND -> "No se ha encontrado contenido"
-
-                else -> "Ha ocurrido un error inesperado"
-            }
-
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Short
+        if (selectedTab == 0 && pagingItems != null && refreshState is LoadState.Error && pagingItems.itemCount > 0) {
+            val result = snackbarHostState.showSnackbar(
+                message = refreshState.error.toAppError().toUserMessage(),
+                actionLabel = "Actualizar",
+                withDismissAction = true,
+                duration = SnackbarDuration.Indefinite
             )
+
+            if (result == SnackbarResult.ActionPerformed) {
+                pagingItems.retry()
+            }
         }
     }
 
-    LaunchedEffect(series?.loadState?.refresh) {
-        val loadState = series?.loadState?.refresh
+    LaunchedEffect(selectedTab, series?.loadState?.refresh) {
+        val pagingItems = series
+        val refreshState = series?.loadState?.refresh
 
-        if (loadState is LoadState.Error) {
-            val error = loadState.error.toAppError()
-
-            val message = when (error) {
-                Error.CONNECTION_ERROR -> "Se ha producido un error de conexión"
-
-                Error.SERVER_ERROR -> "Se ha producido un error en el servidor"
-
-                Error.NOT_FOUND -> "No se ha encontrado contenido"
-
-                else -> "Ha ocurrido un error inesperado"
-            }
-
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Short
+        if (selectedTab == 1 && pagingItems != null && refreshState is LoadState.Error && pagingItems.itemCount > 0) {
+            val result = snackbarHostState.showSnackbar(
+                message = refreshState.error.toAppError().toUserMessage(),
+                actionLabel = "Actualizar",
+                withDismissAction = true,
+                duration = SnackbarDuration.Indefinite
             )
-        }
-    }
 
-    LaunchedEffect(films?.loadState?.append) {
-        val loadState = films?.loadState?.append
-
-        if (loadState is LoadState.Error) {
-            val error = loadState.error.toAppError()
-
-            val message = when (error) {
-                Error.CONNECTION_ERROR -> "Se ha producido un error de conexión"
-
-                Error.SERVER_ERROR -> "Se ha producido un error en el servidor"
-
-                Error.NOT_FOUND -> "No se ha encontrado contenido"
-
-                else -> "Ha ocurrido un error inesperado"
+            if (result == SnackbarResult.ActionPerformed) {
+                pagingItems.retry()
             }
-
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Short
-            )
-        }
-    }
-
-    LaunchedEffect(series?.loadState?.append) {
-        val loadState = series?.loadState?.append
-
-        if (loadState is LoadState.Error) {
-            val error = loadState.error.toAppError()
-
-            val message = when (error) {
-                Error.CONNECTION_ERROR -> "Se ha producido un error de conexión"
-
-                Error.SERVER_ERROR -> "Se ha producido un error en el servidor"
-
-                Error.NOT_FOUND -> "No se ha encontrado contenido"
-
-                else -> "Ha ocurrido un error inesperado"
-            }
-
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Short
-            )
         }
     }
 
@@ -244,7 +202,7 @@ fun TopRatedScreen(navigator: Navigator) {
                     selected = viewModel.selectedTab == 0,
                     onClick = { viewModel.selectTab(0) },
                     text = {
-                        Text(text = "Peliculas")
+                        Text(text = "Películas")
                     })
                 Tab(
                     selected = viewModel.selectedTab == 1,
@@ -257,47 +215,210 @@ fun TopRatedScreen(navigator: Navigator) {
                 )
             }
 
-            when (selectedTab) {
-                0 -> {
-                    films?.let {
-                        LazyColumn {
-                            items(films.itemCount) { index ->
-                                val film = films[index]
-                                film?.let {
-                                    MediaScreen(
-                                        navigator = navigator,
-                                        media = Media.MediaFilm(film),
-                                        onLongClick = {
-                                            selectedTmdbId = it.id.toLong()
-                                            selectedType = "movie"
-                                            selectedTitle = it.title
-                                            selectedPoster = it.poster
-                                            showDialog = true
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .weight(1f)
+            ) {
+                when (selectedTab) {
+                    0 -> {
+                        films?.let { pagingItems ->
+                            when (val refreshState = pagingItems.loadState.refresh) {
+                                is LoadState.Loading if pagingItems.itemCount == 0 -> {
+                                    LoadingScreenState()
+                                }
+
+                                is LoadState.Error if pagingItems.itemCount == 0 -> {
+                                    ErrorScreenState(
+                                        message = refreshState.error.toAppError().toUserMessage(),
+                                        onRetry = {
+                                            pagingItems.retry()
                                         }
                                     )
+                                }
+
+                                is LoadState.NotLoading if pagingItems.itemCount == 0 -> {
+                                    EmptyScreenState(
+                                        title = "No hay peliculas para mostrar",
+                                        message = null
+                                    )
+                                }
+
+                                else -> {
+                                    PullToRefreshBox(
+                                        isRefreshing = refreshState is LoadState.Loading,
+                                        onRefresh = {
+                                            pagingItems.refresh()
+                                        },
+                                        modifier = Modifier.fillMaxSize()
+                                    ) {
+                                        LazyColumn(
+                                            modifier = Modifier.fillMaxSize()
+                                        ) {
+                                            items(pagingItems.itemCount) { index ->
+                                                pagingItems[index]?.let { film ->
+                                                    MediaScreen(
+                                                        navigator = navigator,
+                                                        media = Media.MediaFilm(film),
+                                                        onLongClick = {
+                                                            selectedTmdbId = film.id.toLong()
+                                                            selectedType = "movie"
+                                                            selectedTitle = film.title
+                                                            selectedPoster = film.poster
+                                                            showDialog = true
+                                                        }
+                                                    )
+                                                }
+                                            }
+
+                                            when (val appendState = pagingItems.loadState.append) {
+                                                is LoadState.Loading -> {
+                                                    item {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .padding(16.dp),
+                                                            contentAlignment = Alignment.Center
+                                                        ) {
+                                                            CircularProgressIndicator()
+                                                        }
+                                                    }
+                                                }
+
+                                                is LoadState.Error -> {
+                                                    item {
+                                                        Column(
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .padding(16.dp),
+                                                            horizontalAlignment = Alignment.CenterHorizontally
+                                                        ) {
+                                                            Text(
+                                                                text = appendState.error.toAppError()
+                                                                    .toUserMessage(),
+                                                                color = MaterialTheme.colorScheme.error,
+                                                                textAlign = TextAlign.Center
+                                                            )
+
+                                                            TextButton(
+                                                                onClick = {
+                                                                    pagingItems.retry()
+                                                                }
+                                                            ) {
+                                                                Text(
+                                                                    text = "Reintentar"
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
+
+                                                is LoadState.NotLoading -> Unit
+                                            }
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
-                }
 
-                1 -> {
-                    series?.let {
-                        LazyColumn {
-                            items(series.itemCount) { index ->
-                                val serie = series[index]
-                                serie?.let {
-                                    MediaScreen(
-                                        navigator = navigator,
-                                        media = Media.MediaSerie(serie),
-                                        onLongClick = {
-                                            selectedTmdbId = it.id.toLong()
-                                            selectedType = "tv"
-                                            selectedTitle = it.name
-                                            selectedPoster = it.poster
-                                            showDialog = true
+                    1 -> {
+                        series?.let { pagingItems ->
+                            when (val refreshState = pagingItems.loadState.refresh) {
+                                is LoadState.Loading if pagingItems.itemCount == 0 -> {
+                                    LoadingScreenState()
+                                }
+
+                                is LoadState.Error if pagingItems.itemCount == 0 -> {
+                                    ErrorScreenState(
+                                        message = refreshState.error.toAppError().toUserMessage(),
+                                        onRetry = {
+                                            pagingItems.retry()
                                         }
                                     )
+                                }
+
+                                is LoadState.NotLoading if pagingItems.itemCount == 0 -> {
+                                    EmptyScreenState(
+                                        title = "No hay series para mostrar",
+                                        message = null
+                                    )
+                                }
+
+                                else -> {
+                                    PullToRefreshBox(
+                                        isRefreshing = refreshState is LoadState.Loading,
+                                        onRefresh = {
+                                            pagingItems.refresh()
+                                        },
+                                        modifier = Modifier.fillMaxSize()
+                                    ) {
+                                        LazyColumn(
+                                            modifier = Modifier.fillMaxSize()
+                                        ) {
+                                            items(pagingItems.itemCount) { index ->
+                                                pagingItems[index]?.let { serie ->
+                                                    MediaScreen(
+                                                        navigator = navigator,
+                                                        media = Media.MediaSerie(serie),
+                                                        onLongClick = {
+                                                            selectedTmdbId = serie.id.toLong()
+                                                            selectedType = "tv"
+                                                            selectedTitle = serie.name ?: "Sin título"
+                                                            selectedPoster = serie.poster
+                                                            showDialog = true
+                                                        }
+                                                    )
+                                                }
+                                            }
+
+                                            when (val appendState = pagingItems.loadState.append) {
+                                                is LoadState.Loading -> {
+                                                    item {
+                                                        Box(
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .padding(16.dp),
+                                                            contentAlignment = Alignment.Center
+                                                        ) {
+                                                            CircularProgressIndicator()
+                                                        }
+                                                    }
+                                                }
+
+                                                is LoadState.Error -> {
+                                                    item {
+                                                        Column(
+                                                            modifier = Modifier
+                                                                .fillMaxWidth()
+                                                                .padding(16.dp),
+                                                            horizontalAlignment = Alignment.CenterHorizontally
+                                                        ) {
+                                                            Text(
+                                                                text = appendState.error.toAppError()
+                                                                    .toUserMessage(),
+                                                                color = MaterialTheme.colorScheme.error,
+                                                                textAlign = TextAlign.Center
+                                                            )
+
+                                                            TextButton(
+                                                                onClick = {
+                                                                    pagingItems.retry()
+                                                                }
+                                                            ) {
+                                                                Text(
+                                                                    text = "Reintentar"
+                                                                )
+                                                            }
+                                                        }
+                                                    }
+                                                }
+
+                                                is LoadState.NotLoading -> Unit
+                                            }
+
+                                        }
+                                    }
                                 }
                             }
                         }
@@ -314,6 +435,8 @@ fun TopRatedScreen(navigator: Navigator) {
             showDialog = false
             selectedTmdbId = null
             selectedType = null
+            selectedTitle = null
+            selectedPoster = null
         },
         onConfirm = { listId ->
             val tmdbId = selectedTmdbId
@@ -333,6 +456,8 @@ fun TopRatedScreen(navigator: Navigator) {
             showDialog = false
             selectedTmdbId = null
             selectedType = null
+            selectedTitle = null
+            selectedPoster = null
         }
     )
 }

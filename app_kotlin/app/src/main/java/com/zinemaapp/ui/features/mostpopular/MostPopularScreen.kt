@@ -230,7 +230,9 @@ fun MostPopularScreen(navigator: Navigator) {
                                 is LoadState.Error if pagingItems.itemCount == 0 -> {
                                     ErrorScreenState(
                                         message = refreshState.error.toAppError().toUserMessage(),
-                                        onRetry = { pagingItems.retry() }
+                                        onRetry = {
+                                            pagingItems.retry()
+                                        }
                                     )
                                 }
 
@@ -328,7 +330,9 @@ fun MostPopularScreen(navigator: Navigator) {
                                 is LoadState.Error if pagingItems.itemCount == 0 -> {
                                     ErrorScreenState(
                                         message = refreshState.error.toAppError().toUserMessage(),
-                                        onRetry = { pagingItems.retry() }
+                                        onRetry = {
+                                            pagingItems.retry()
+                                        }
                                     )
                                 }
 
