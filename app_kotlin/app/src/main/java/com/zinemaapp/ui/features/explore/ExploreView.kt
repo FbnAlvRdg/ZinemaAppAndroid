@@ -1,6 +1,5 @@
 package com.zinemaapp.ui.features.explore
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +31,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -86,8 +84,6 @@ fun ExploreScreen(navigator: Navigator) {
     var selectedTitle by remember { mutableStateOf<String?>(null) }
 
     var selectedPoster by remember { mutableStateOf<String?>(null) }
-
-    val context = LocalContext.current
 
     val listItemError = listItemViewModel.uiState.error
 
@@ -153,15 +149,22 @@ fun ExploreScreen(navigator: Navigator) {
     }
 
     LaunchedEffect(listItemError) {
-        listItemError?.let {
-            Toast.makeText(context, it.toString(), Toast.LENGTH_SHORT).show()
+        listItemError?.let { error ->
+            snackbarHostState.showSnackbar(
+                message = error.toUserMessage(),
+                withDismissAction = true,
+                duration = SnackbarDuration.Long
+            )
             listItemViewModel.clearError()
         }
     }
 
     LaunchedEffect(confirmation) {
-        confirmation?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+        confirmation?.let { message ->
+            snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Short
+            )
             listItemViewModel.clearConfirmation()
         }
     }

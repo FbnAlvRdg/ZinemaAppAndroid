@@ -1,6 +1,5 @@
 package com.zinemaapp.ui.features.toprated
 
-import android.widget.Toast
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -36,7 +34,6 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import com.zinemaapp.ui.features.lists.ListsViewModel
 import com.zinemaapp.ui.features.lists.items.ListItemViewModel
 import com.zinemaapp.ui.navigation.navigator.Navigator
-import com.zinemaapp.core.error.Error
 import com.zinemaapp.core.error.mapper.toAppError
 import com.zinemaapp.core.error.toUserMessage
 import com.zinemaapp.ui.components.bottombar.AppBottomBar
@@ -55,27 +52,36 @@ import com.zinemaapp.ui.model.Media
 fun TopRatedScreen(navigator: Navigator) {
 
     val viewModel: TopRatedViewModel = hiltViewModel()
+
     val listsViewModel: ListsViewModel = hiltViewModel()
+
     val listItemViewModel: ListItemViewModel = hiltViewModel()
 
     val selectedTab = viewModel.selectedTab
+
     val films = viewModel.films?.collectAsLazyPagingItems()
+
     val series = viewModel.series?.collectAsLazyPagingItems()
 
     val lists = listsViewModel.lists
 
     var showDialog by remember { mutableStateOf(false) }
+
     var selectedTmdbId by remember { mutableStateOf<Long?>(null) }
+
     var selectedType by remember { mutableStateOf<String?>(null) }
+
     var selectedTitle by remember { mutableStateOf<String?>(null) }
+
     var selectedPoster by remember { mutableStateOf<String?>(null) }
 
-    val context = LocalContext.current
     val confirmation = listItemViewModel.confirmation
-    val listItemError = listItemViewModel.uiState.error
-    val uiState = viewModel.uiState
-    val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
 
+    val listItemError = listItemViewModel.uiState.error
+
+    val uiState = viewModel.uiState
+
+    val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
 
     LaunchedEffect(Unit) {
         listsViewModel.loadLists()
@@ -91,26 +97,10 @@ fun TopRatedScreen(navigator: Navigator) {
 
     LaunchedEffect(uiState.error) {
         uiState.error?.let { error ->
-            val message = when (error) {
-                Error.CONNECTION_ERROR ->
-                    "Se ha producido un error de conexión"
-
-                Error.SERVER_ERROR ->
-                    "Error en el servidor"
-
-                Error.NOT_FOUND ->
-                    "No se ha encontrado el contenido"
-
-                Error.UNKNOWN ->
-                    "Ha ocurrido un error inesperado"
-
-                else ->
-                    "Error desconocido"
-            }
-
             snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Short
+                message = error.toUserMessage(),
+                withDismissAction = true,
+                duration = SnackbarDuration.Long
             )
 
             viewModel.cleanError()
@@ -154,15 +144,22 @@ fun TopRatedScreen(navigator: Navigator) {
     }
 
     LaunchedEffect(listItemError) {
-        listItemError?.let {
-            Toast.makeText(context, it.toString(), Toast.LENGTH_SHORT).show()
+        listItemError?.let { error ->
+            snackbarHostState.showSnackbar(
+                message = error.toUserMessage(),
+                withDismissAction = true,
+                duration = SnackbarDuration.Long
+            )
             listItemViewModel.clearError()
         }
     }
 
     LaunchedEffect(confirmation) {
-        confirmation?.let {
-            Toast.makeText(context, it, Toast.LENGTH_SHORT).show()
+        confirmation?.let { message ->
+            snackbarHostState.showSnackbar(
+                message = message,
+                duration = SnackbarDuration.Short
+            )
             listItemViewModel.clearConfirmation()
         }
     }
@@ -239,7 +236,7 @@ fun TopRatedScreen(navigator: Navigator) {
 
                                 is LoadState.NotLoading if pagingItems.itemCount == 0 -> {
                                     EmptyScreenState(
-                                        title = "No hay peliculas para mostrar",
+                                        title = "No hay películas para mostrar",
                                         message = null
                                     )
                                 }
@@ -364,7 +361,8 @@ fun TopRatedScreen(navigator: Navigator) {
                                                         onLongClick = {
                                                             selectedTmdbId = serie.id.toLong()
                                                             selectedType = "tv"
-                                                            selectedTitle = serie.name ?: "Sin título"
+                                                            selectedTitle =
+                                                                serie.name ?: "Sin título"
                                                             selectedPoster = serie.poster
                                                             showDialog = true
                                                         }
