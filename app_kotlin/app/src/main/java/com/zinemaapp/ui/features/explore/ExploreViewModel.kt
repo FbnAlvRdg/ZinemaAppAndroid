@@ -38,19 +38,23 @@ class ExploreViewModel @Inject constructor(
 ) : ViewModel() {
     var selectedTab by mutableIntStateOf(0)
         private set
+
     var filmGenres by mutableStateOf<List<Genre>>(emptyList())
         private set
+
     var tvSeriesGenres by mutableStateOf<List<Genre>>(emptyList())
         private set
-    var initialFilms by mutableStateOf<Flow<PagingData<Film>>?>(null)
-        private set
-    var initialTvSeries by mutableStateOf<Flow<PagingData<TvSerie>>?>(null)
-        private set
+
     var films by mutableStateOf<Flow<PagingData<Film>>?>(null)
         private set
+
     var tvSeries by mutableStateOf<Flow<PagingData<TvSerie>>?>(null)
         private set
-    var uiState by mutableStateOf(UiState())
+
+    var filmGenresUiState by mutableStateOf(UiState(isLoading = true))
+        private set
+
+    var tvSeriesGenresUiState by mutableStateOf(UiState(isLoading = true))
         private set
 
     fun selectTab(index: Int) {
@@ -60,16 +64,17 @@ class ExploreViewModel @Inject constructor(
     fun getFilmGenres() {
         viewModelScope.launch {
             try {
-                uiState = uiState.copy(
-                    isLoading = true
+                filmGenresUiState = filmGenresUiState.copy(
+                    isLoading = true,
+                    error = null
                 )
                 filmGenres = getFilmGenresUseCase()
             } catch (e: Exception) {
-                uiState = uiState.copy(
+                filmGenresUiState = filmGenresUiState.copy(
                     error = e.toAppError()
                 )
             } finally {
-                uiState = uiState.copy(
+                filmGenresUiState = filmGenresUiState.copy(
                     isLoading = false
                 )
             }
@@ -79,16 +84,17 @@ class ExploreViewModel @Inject constructor(
     fun getTvSeriesGenres() {
         viewModelScope.launch {
             try {
-                uiState = uiState.copy(
-                    isLoading = true
+                tvSeriesGenresUiState = tvSeriesGenresUiState.copy(
+                    isLoading = true,
+                    error = null
                 )
                 tvSeriesGenres = getTvSeriesGenresUseCase()
             } catch (e: Exception) {
-                uiState = uiState.copy(
+                tvSeriesGenresUiState = tvSeriesGenresUiState.copy(
                     error = e.toAppError()
                 )
             } finally {
-                uiState = uiState.copy(
+                tvSeriesGenresUiState = tvSeriesGenresUiState.copy(
                     isLoading = false
                 )
             }
@@ -96,78 +102,19 @@ class ExploreViewModel @Inject constructor(
     }
 
     fun loadInitialFilms() {
-        try {
-            initialFilms = getMostPopularFilmsUseCase()
-            films = initialFilms
-        } catch (e: Exception) {
-            uiState = uiState.copy(
-                error = e.toAppError()
-            )
-        } finally {
-            uiState = uiState.copy(
-                isLoading = false
-            )
-        }
+        films = getMostPopularFilmsUseCase()
     }
 
     fun loadInitialTvSeries() {
-        try {
-            uiState = uiState.copy(
-                isLoading = true
-            )
-            initialTvSeries = getMostPopularTvSeriesUseCase()
-            tvSeries = initialTvSeries
-
-        } catch (e: Exception) {
-            uiState = uiState.copy(
-                error = e.toAppError()
-            )
-        } finally {
-            uiState = uiState.copy(
-                isLoading = false
-            )
-        }
+        tvSeries = getMostPopularTvSeriesUseCase()
     }
 
     fun getFilmsByGenre(genreId: Int) {
-        try {
-            uiState = uiState.copy(
-                isLoading = true
-            )
-            films = getFilmsByGenreUseCase(genreId)
-
-        } catch (e: Exception) {
-            uiState = uiState.copy(
-                error = e.toAppError()
-            )
-        } finally {
-            uiState = uiState.copy(
-                isLoading = false
-            )
-        }
+        films = getFilmsByGenreUseCase(genreId)
     }
 
     fun getSeriesByGenre(genreId: Int) {
-        try {
-            uiState = uiState.copy(
-                isLoading = true
-            )
-            tvSeries = getSeriesByGenreUseCase(genreId)
-        } catch (e: Exception) {
-            uiState = uiState.copy(
-                error = e.toAppError()
-            )
-        } finally {
-            uiState = uiState.copy(
-                isLoading = false
-            )
-        }
-    }
-
-    fun cleanError() {
-        uiState = uiState.copy(
-            error = null
-        )
+        tvSeries = getSeriesByGenreUseCase(genreId)
     }
 
     fun logOut(onFinished: () -> Unit) {

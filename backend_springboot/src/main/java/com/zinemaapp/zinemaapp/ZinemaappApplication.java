@@ -5,9 +5,8 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 
 @SpringBootApplication
 public class ZinemaappApplication {
-
-	public static void main(String[] args) {
-		SpringApplication.run(ZinemaappApplication.class, args);
-	}
+    public static void main(String[] args) {
+        SpringApplication.run(ZinemaappApplication.class, args);
+    }
 
 }
