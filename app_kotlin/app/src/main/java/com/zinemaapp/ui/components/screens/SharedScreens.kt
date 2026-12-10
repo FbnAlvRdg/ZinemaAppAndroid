@@ -21,6 +21,8 @@ import com.zinemaapp.ui.navigation.navigator.Navigator
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+private val mediaDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
 @Composable
 fun MediaScreen(navigator: Navigator, media: Media, onLongClick: () -> Unit) {
     Box(
@@ -91,23 +93,24 @@ fun MediaScreen(navigator: Navigator, media: Media, onLongClick: () -> Unit) {
                     )
                 }
 
-                when (media) {
+                val formattedDate = when (media) {
                     is Media.MediaFilm -> media.film.releaseDate?.format(
-                        DateTimeFormatter.ofPattern(
-                            "dd/MM/yyyy"
-                        )
+                        mediaDateFormatter
                     )
 
-                    is Media.MediaSerie -> media.serie.firstAireDate?.let {
-                        LocalDate.parse(it).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                    is Media.MediaSerie -> media.serie.firstAireDate?.let { date ->
+                        runCatching {
+                            LocalDate.parse(date).format(mediaDateFormatter)
+                        }.getOrNull()
                     }
-                }.let {
-                    Text(
-                        text = it.toString(),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
+                } ?: "No disponible"
+
+                Text(
+                    text = formattedDate,
+                    style = MaterialTheme.typography.labelSmall
+                )
             }
         }
     }
 }
+
