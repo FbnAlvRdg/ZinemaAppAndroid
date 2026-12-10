@@ -27,7 +27,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration.Short
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -58,7 +58,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.zinemaapp.R
 import com.zinemaapp.data.datastore.readEmail
 import com.zinemaapp.ui.navigation.navigator.Navigator
-import com.zinemaapp.core.error.Error
+import com.zinemaapp.core.error.toUserMessage
 import com.zinemaapp.core.utils.checkEmail
 import com.zinemaapp.ui.components.topbar.LogInTopBar
 
@@ -105,23 +105,10 @@ fun LoginScreen(navigator: Navigator) {
 
     LaunchedEffect(uiState.error) {
         uiState.error?.let { error ->
-            val message = when (error) {
-                Error.CONNECTION_ERROR ->
-                    "No se ha podido conectar con el servidor"
-
-                Error.INVALID_CREDENTIALS ->
-                    "Email o contraseña incorrectos"
-
-                Error.UNKNOWN ->
-                    "Ha ocurrido un error inesperado"
-
-                else ->
-                    "Error desconocido"
-            }
-
             snackbarHostState.showSnackbar(
-                message = message,
-                duration = Short
+                message = error.toUserMessage(),
+                withDismissAction = true,
+                duration = SnackbarDuration.Long
             )
 
             viewModel.clearError()

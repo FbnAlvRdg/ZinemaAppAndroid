@@ -57,16 +57,12 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import com.zinemaapp.R
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import com.zinemaapp.core.error.Error
+import com.zinemaapp.core.error.toUserMessage
 import com.zinemaapp.core.utils.checkEmail
 import com.zinemaapp.core.utils.checkEqualPassword
 import com.zinemaapp.core.utils.checkPassword
 import com.zinemaapp.data.datastore.saveEmail
 import com.zinemaapp.ui.theme.PureWhite
-
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
-
 
 @Composable
 fun SignUpScreen(navigator: Navigator) {
@@ -107,25 +103,16 @@ fun SignUpScreen(navigator: Navigator) {
     LaunchedEffect(uiState.error) {
         uiState.error?.let { error ->
             val message = when (error) {
-                Error.CONNECTION_ERROR ->
-                    "No se ha podido conectar con el servidor"
-
-                Error.INVALID_CREDENTIALS ->
-                    "Email o contraseña incorrectos"
-
                 Error.CONFLICT ->
                     "El email o el nombre de usuario ya existen"
 
-                Error.UNKNOWN ->
-                    "Ha ocurrido un error inesperado"
-
                 else ->
-                    "Error desconocido"
+                    error.toUserMessage()
             }
-
             snackbarHostState.showSnackbar(
                 message = message,
-                duration = SnackbarDuration.Short
+                withDismissAction = true,
+                duration = SnackbarDuration.Long
             )
 
             viewModel.cleanError()
@@ -134,6 +121,10 @@ fun SignUpScreen(navigator: Navigator) {
 
     LaunchedEffect(viewModel.registerSuccess) {
         if (viewModel.registerSuccess) {
+            val registeredEmail = viewModel.email
+
+            saveEmail(context, registeredEmail)
+
             viewModel.clean()
             navigator.back()
         }
@@ -518,10 +509,6 @@ fun SignUpScreen(navigator: Navigator) {
                         }
 
                         focusManager.clearFocus()
-
-                        CoroutineScope(Dispatchers.IO).launch {
-                            saveEmail(context, viewModel.email)
-                        }
 
                         viewModel.register()
                     }
