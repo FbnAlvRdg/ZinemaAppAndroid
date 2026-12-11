@@ -48,28 +48,37 @@ import com.zinemaapp.ui.components.state.LoadingScreenState
 import com.zinemaapp.ui.components.topbar.MainScreenTopBar
 import com.zinemaapp.ui.model.Media
 
-
 @Composable
 fun MostPopularScreen(navigator: Navigator) {
 
     val viewModel: MostPopularViewModel = hiltViewModel()
+
     val listsViewModel: ListsViewModel = hiltViewModel()
+
     val listItemViewModel: ListItemViewModel = hiltViewModel()
 
     val selectedTab = viewModel.selectedTab
+
     val lists = listsViewModel.lists
+
     val films = viewModel.films?.collectAsLazyPagingItems()
+
     val series = viewModel.series?.collectAsLazyPagingItems()
 
     var showDialog by remember { mutableStateOf(false) }
+
     var selectedTmdbId by remember { mutableStateOf<Long?>(null) }
+
     var selectedType by remember { mutableStateOf<String?>(null) }
+
     var selectedTitle by remember { mutableStateOf<String?>(null) }
+
     var selectedPoster by remember { mutableStateOf<String?>(null) }
 
     val confirmation = listItemViewModel.confirmation
+
     val listItemError = listItemViewModel.uiState.error
-    val uiState = viewModel.uiState
+
     val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
 
     LaunchedEffect(Unit) {
@@ -81,18 +90,6 @@ fun MostPopularScreen(navigator: Navigator) {
             viewModel.getMostPopularFilms()
         } else {
             viewModel.getMostPopularSeries()
-        }
-    }
-
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let { error ->
-            snackbarHostState.showSnackbar(
-                message = error.toUserMessage(),
-                withDismissAction = true,
-                duration = SnackbarDuration.Long
-            )
-
-            viewModel.cleanError()
         }
     }
 
@@ -305,7 +302,7 @@ fun MostPopularScreen(navigator: Navigator) {
                                     }
                                 }
                             }
-                        }
+                        } ?: LoadingScreenState()
                     }
 
                     1 -> {
@@ -350,7 +347,8 @@ fun MostPopularScreen(navigator: Navigator) {
                                                         onLongClick = {
                                                             selectedTmdbId = serie.id.toLong()
                                                             selectedType = "tv"
-                                                            selectedTitle = serie.name ?: "Sin título"
+                                                            selectedTitle =
+                                                                serie.name ?: "Sin título"
                                                             selectedPoster = serie.poster
                                                             showDialog = true
                                                         }
@@ -405,7 +403,7 @@ fun MostPopularScreen(navigator: Navigator) {
                                     }
                                 }
                             }
-                        }
+                        } ?: LoadingScreenState()
                     }
                 }
             }

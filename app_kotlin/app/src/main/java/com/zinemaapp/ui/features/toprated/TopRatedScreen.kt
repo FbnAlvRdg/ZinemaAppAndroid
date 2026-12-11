@@ -79,8 +79,6 @@ fun TopRatedScreen(navigator: Navigator) {
 
     val listItemError = listItemViewModel.uiState.error
 
-    val uiState = viewModel.uiState
-
     val snackbarHostState by remember { mutableStateOf(SnackbarHostState()) }
 
     LaunchedEffect(Unit) {
@@ -92,18 +90,6 @@ fun TopRatedScreen(navigator: Navigator) {
             viewModel.getTopRatedFilms()
         } else {
             viewModel.getTopRatedSeries()
-        }
-    }
-
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let { error ->
-            snackbarHostState.showSnackbar(
-                message = error.toUserMessage(),
-                withDismissAction = true,
-                duration = SnackbarDuration.Long
-            )
-
-            viewModel.cleanError()
         }
     }
 
@@ -316,7 +302,7 @@ fun TopRatedScreen(navigator: Navigator) {
                                     }
                                 }
                             }
-                        }
+                        } ?: LoadingScreenState()
                     }
 
                     1 -> {
@@ -419,7 +405,7 @@ fun TopRatedScreen(navigator: Navigator) {
                                     }
                                 }
                             }
-                        }
+                        } ?: LoadingScreenState()
                     }
                 }
             }

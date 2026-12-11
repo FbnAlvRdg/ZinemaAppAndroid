@@ -12,13 +12,10 @@ import com.zinemaapp.domain.model.Film
 import com.zinemaapp.domain.model.TvSerie
 import com.zinemaapp.domain.usecase.film.GetTopRatedFilmsUseCase
 import com.zinemaapp.domain.usecase.tvserie.GetTopRatedSeriesPagingUseCase
-import com.zinemaapp.ui.uistate.UiState
-import com.zinemaapp.core.error.mapper.toAppError
 import com.zinemaapp.data.datastore.clearJwt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,13 +27,14 @@ class TopRatedViewModel @Inject constructor(
 ) : ViewModel() {
 
     var header = "Mejor valoradas"
+
     var selectedTab by mutableIntStateOf(0)
         private set
-    var films by mutableStateOf<Flow<PagingData<Film>>?>(emptyFlow())
+
+    var films by mutableStateOf<Flow<PagingData<Film>>?>(null)
         private set
-    var series by mutableStateOf<Flow<PagingData<TvSerie>>?>(emptyFlow())
-        private set
-    var uiState by mutableStateOf(UiState())
+
+    var series by mutableStateOf<Flow<PagingData<TvSerie>>?>(null)
         private set
 
     fun selectTab(index: Int) {
@@ -44,48 +42,11 @@ class TopRatedViewModel @Inject constructor(
     }
 
     fun getTopRatedFilms() {
-        viewModelScope.launch {
-            try {
-                uiState = uiState.copy(
-                    isLoading = true
-                )
-                films = getTopRatedFilmsUseCase()
-            } catch (e: Exception) {
-                uiState = uiState.copy(
-                    error = e.toAppError()
-                )
-            } finally {
-                uiState = uiState.copy(
-                    isLoading = false
-                )
-            }
-        }
+        if (films == null) films = getTopRatedFilmsUseCase()
     }
 
     fun getTopRatedSeries() {
-        viewModelScope.launch {
-            try {
-                uiState = uiState.copy(
-                    isLoading = true
-                )
-                series = getTopRatedSeriesUseCase()
-
-            } catch (e: Exception) {
-                uiState = uiState.copy(
-                    error = e.toAppError()
-                )
-            } finally {
-                uiState = uiState.copy(
-                    isLoading = false
-                )
-            }
-        }
-    }
-
-    fun cleanError() {
-        uiState = uiState.copy(
-            error = null
-        )
+        if (series == null) series = getTopRatedSeriesUseCase()
     }
 
     fun logOut(onFinished: () -> Unit) {

@@ -12,13 +12,10 @@ import com.zinemaapp.domain.model.Film
 import com.zinemaapp.domain.model.TvSerie
 import com.zinemaapp.domain.usecase.film.GetMostPopularFilmsUseCase
 import com.zinemaapp.domain.usecase.tvserie.GetMostPopularTvSeriesUseCase
-import com.zinemaapp.ui.uistate.UiState
-import com.zinemaapp.core.error.mapper.toAppError
 import com.zinemaapp.data.datastore.clearJwt
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -30,13 +27,14 @@ class MostPopularViewModel @Inject constructor(
 ) : ViewModel() {
 
     var header = "Populares"
+
     var selectedTab by mutableIntStateOf(0)
         private set
-    var films by mutableStateOf<Flow<PagingData<Film>>?>(emptyFlow())
+
+    var films by mutableStateOf<Flow<PagingData<Film>>?>(null)
         private set
-    var series by mutableStateOf<Flow<PagingData<TvSerie>>?>(emptyFlow())
-        private set
-    var uiState by mutableStateOf(UiState())
+
+    var series by mutableStateOf<Flow<PagingData<TvSerie>>?>(null)
         private set
 
     fun selectTab(index: Int) {
@@ -44,41 +42,11 @@ class MostPopularViewModel @Inject constructor(
     }
 
     fun getMostPopularFilms() {
-        viewModelScope.launch {
-            try {
-                uiState = uiState.copy(
-                    isLoading = true
-                )
-                films = getMostPopularFilmsUseCase()
-            } catch (e: Exception) {
-                uiState = uiState.copy(
-                    error = e.toAppError()
-                )
-            } finally {
-                uiState = uiState.copy(
-                    isLoading = false
-                )
-            }
-        }
+        if (films == null) films = getMostPopularFilmsUseCase()
     }
 
     fun getMostPopularSeries() {
-        viewModelScope.launch {
-            try {
-                uiState = uiState.copy(
-                    isLoading = true
-                )
-                series = getMostPopularSeriesUseCase()
-            } catch (e: Exception) {
-                uiState = uiState.copy(
-                    error = e.toAppError()
-                )
-            } finally {
-                uiState = uiState.copy(
-                    isLoading = false
-                )
-            }
-        }
+        if (series == null) series = getMostPopularSeriesUseCase()
     }
 
     fun logOut(onFinished: () -> Unit) {
@@ -86,11 +54,5 @@ class MostPopularViewModel @Inject constructor(
             clearJwt(context)
             onFinished()
         }
-    }
-
-    fun cleanError() {
-        uiState = uiState.copy(
-            error = null
-        )
     }
 }
