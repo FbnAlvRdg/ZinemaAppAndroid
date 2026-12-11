@@ -61,7 +61,7 @@ fun AppBottomBar(
             },
             label = {
                 Text(
-                    text = "Mejor Valoradas"
+                    text = "Mejor valoradas"
                 )
             }
         )

@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -34,9 +33,9 @@ import com.zinemaapp.ui.components.state.ErrorScreenState
 import com.zinemaapp.ui.components.state.LoadingScreenState
 import com.zinemaapp.ui.components.topbar.SecondaryScreenTopBar
 import com.zinemaapp.ui.navigation.navigator.Navigator
-import java.nio.file.WatchEvent
 import java.time.format.DateTimeFormatter
 
+private val filmDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
 @Composable
 fun DetailFilmScreen(id: Int, navigator: Navigator) {
@@ -129,7 +128,7 @@ fun DetailFilmScreen(id: Int, navigator: Navigator) {
                         ) {
                             AsyncImage(
                                 model = film.poster,
-                                contentDescription = null,
+                                contentDescription = "Póster de ${film.title}",
                                 modifier = Modifier
                                     .width(200.dp)
                                     .aspectRatio(2f / 3f)
@@ -187,8 +186,8 @@ fun DetailFilmScreen(id: Int, navigator: Navigator) {
                                 style = MaterialTheme.typography.labelLarge
                             )
                             Text(
-                                text = film.releaseDate?.format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
-                                    ?: "-",
+                                text = film.releaseDate?.format(filmDateFormatter)
+                                    ?: "No disponible",
                                 style = MaterialTheme.typography.labelSmall
                             )
 
@@ -216,14 +215,14 @@ fun DetailFilmScreen(id: Int, navigator: Navigator) {
                             style = MaterialTheme.typography.titleSmall
                         )
 
-                        film.synopsis?.let {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Justify
+                        Text(
+                            text = film.synopsis?.takeIf {
+                                it.isNotBlank()
+                            } ?: "Sin sinopsis disponible",
+                            style = MaterialTheme.typography.bodyMedium,
+                            textAlign = TextAlign.Justify
 
-                            )
-                        }
+                        )
                     }
                 }
             }

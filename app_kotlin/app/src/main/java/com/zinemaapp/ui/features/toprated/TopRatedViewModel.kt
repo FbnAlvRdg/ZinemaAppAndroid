@@ -29,7 +29,7 @@ class TopRatedViewModel @Inject constructor(
     private val getTopRatedSeriesUseCase: GetTopRatedSeriesPagingUseCase
 ) : ViewModel() {
 
-    var header = "Mejor Valoradas"
+    var header = "Mejor valoradas"
     var selectedTab by mutableIntStateOf(0)
         private set
     var films by mutableStateOf<Flow<PagingData<Film>>?>(emptyFlow())

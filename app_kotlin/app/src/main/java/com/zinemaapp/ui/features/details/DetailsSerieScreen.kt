@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -36,6 +35,8 @@ import com.zinemaapp.ui.components.topbar.SecondaryScreenTopBar
 import com.zinemaapp.ui.navigation.navigator.Navigator
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
+
+private val serieDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 
 @Composable
 fun DetailsSerieScreen(id: Int, navigator: Navigator) {
@@ -124,11 +125,10 @@ fun DetailsSerieScreen(id: Int, navigator: Navigator) {
                             modifier = Modifier
                                 .padding(16.dp)
                                 .weight(1f)
-                                .fillMaxHeight()
                         ) {
                             AsyncImage(
                                 model = serie.poster,
-                                contentDescription = null,
+                                contentDescription = "Póster de ${serie.name ?: "la serie"}",
                                 modifier = Modifier
                                     .width(200.dp)
                                     .aspectRatio(2f / 3f)
@@ -138,17 +138,14 @@ fun DetailsSerieScreen(id: Int, navigator: Navigator) {
                         Column(
                             modifier = Modifier
                                 .weight(1f)
-                                .fillMaxHeight()
                                 .padding(16.dp),
                             horizontalAlignment = Alignment.Start
                         ) {
-                            serie.name?.let {
-                                Text(
-                                    text = it,
-                                    style = MaterialTheme.typography.titleMedium,
-                                    textAlign = TextAlign.Center
-                                )
-                            }
+                            Text(
+                                text = serie.name ?: "Sin título",
+                                style = MaterialTheme.typography.titleMedium,
+                                textAlign = TextAlign.Center
+                            )
 
                             Spacer(modifier = Modifier.height(8.dp))
 
@@ -190,11 +187,11 @@ fun DetailsSerieScreen(id: Int, navigator: Navigator) {
                                 style = MaterialTheme.typography.labelLarge
                             )
                             Text(
-                                text = serie.firstAireDate?.let {
-                                    LocalDate.parse(it).format(
-                                        DateTimeFormatter.ofPattern("dd/MM/yyyy")
-                                    )
-                                } ?: "-",
+                                text = serie.firstAireDate?.let { date ->
+                                    runCatching {
+                                        LocalDate.parse(date).format(serieDateFormatter)
+                                    }.getOrNull()
+                                } ?: "No disponible",
                                 style = MaterialTheme.typography.labelSmall
                             )
 
@@ -205,7 +202,9 @@ fun DetailsSerieScreen(id: Int, navigator: Navigator) {
                                 style = MaterialTheme.typography.labelLarge
                             )
                             Text(
-                                text = "⭐ ${serie.rating ?: "No disponible"}",
+                                text = serie.rating?.let { rating ->
+                                    "⭐ $rating"
+                                } ?: "No disponible",
                                 style = MaterialTheme.typography.labelSmall
                             )
                         }
@@ -222,14 +221,10 @@ fun DetailsSerieScreen(id: Int, navigator: Navigator) {
                             style = MaterialTheme.typography.titleSmall
                         )
 
-                        serie.overview?.let {
-                            Text(
-                                text = it,
-                                style = MaterialTheme.typography.bodyMedium,
-                                textAlign = TextAlign.Justify
-                            )
-                        } ?: Text(
-                            text = "No disponible",
+                        Text(
+                            text = serie.overview?.takeIf { serie ->
+                                serie.isNotBlank()
+                            } ?: "Sin sinopsis disponible",
                             style = MaterialTheme.typography.bodyMedium,
                             textAlign = TextAlign.Justify
                         )
