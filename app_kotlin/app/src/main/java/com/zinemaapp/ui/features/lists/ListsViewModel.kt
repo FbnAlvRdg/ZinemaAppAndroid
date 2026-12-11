@@ -29,22 +29,25 @@ class ListsViewModel @Inject constructor(
 ) : ViewModel() {
 
     val header = "Listas"
+
     var lists by mutableStateOf<List<ListResponse>>(emptyList())
-    var uiState by mutableStateOf(UiState())
+
+    var uiState by mutableStateOf(UiState(isLoading = true))
         private set
 
-    init {
-        loadLists()
-    }
+    var hasLoadedSuccessfully by mutableStateOf(false)
+        private set
 
     fun loadLists() {
         viewModelScope.launch {
             try {
                 uiState = uiState.copy(
-                    isLoading = true
+                    isLoading = true,
+                    error = null
                 )
 
                 lists = getListsUseCase()
+                hasLoadedSuccessfully = true
 
             } catch (e: Exception) {
                 uiState = uiState.copy(

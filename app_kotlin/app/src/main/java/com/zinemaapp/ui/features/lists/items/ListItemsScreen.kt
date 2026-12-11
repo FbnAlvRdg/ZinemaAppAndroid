@@ -16,6 +16,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -33,7 +34,10 @@ import coil.compose.AsyncImage
 import com.zinemaapp.R
 import com.zinemaapp.ui.components.dialogs.ConfirmationDialog
 import com.zinemaapp.ui.navigation.navigator.Navigator
-import com.zinemaapp.core.error.Error
+import com.zinemaapp.core.error.toUserMessage
+import com.zinemaapp.ui.components.state.EmptyScreenState
+import com.zinemaapp.ui.components.state.ErrorScreenState
+import com.zinemaapp.ui.components.state.LoadingScreenState
 import com.zinemaapp.ui.components.topbar.SecondaryScreenTopBar
 
 @Composable
@@ -51,30 +55,25 @@ fun ListItemsScreen(navigator: Navigator, listId: Long) {
         viewModel.loadItems(listId)
     }
 
-    LaunchedEffect(uiState.error) {
-        uiState.error?.let { error ->
-            val message = when (error) {
-                Error.CONNECTION_ERROR ->
-                    "Se ha producido un error de conexión"
+    LaunchedEffect(
+        uiState.error,
+        viewModel.hasLoadedSuccessfully
+    ) {
+        val error = uiState.error
 
-                Error.SERVER_ERROR ->
-                    "Error en el servidor"
-
-                Error.NOT_FOUND ->
-                    "No se ha encontrado el contenido"
-
-                Error.UNKNOWN ->
-                    "Ha ocurrido un error inesperado"
-
-                else ->
-                    "Error desconocido"
-            }
-            snackbarHostState.showSnackbar(
-                message = message,
-                duration = SnackbarDuration.Short
+        if (error != null && viewModel.hasLoadedSuccessfully) {
+            val result = snackbarHostState.showSnackbar(
+                message = error.toUserMessage(),
+                actionLabel = "Actualizar",
+                withDismissAction = true,
+                duration = SnackbarDuration.Indefinite
             )
 
             viewModel.clearError()
+
+            if (result == SnackbarResult.ActionPerformed) {
+                viewModel.loadItems(listId)
+            }
         }
     }
 
@@ -89,50 +88,77 @@ fun ListItemsScreen(navigator: Navigator, listId: Long) {
             SnackbarHost(hostState = snackbarHostState)
         }
     ) { paddingValues ->
-        LazyColumn(
-            modifier = Modifier.padding(paddingValues)
-        ) {
-            items(items) { item ->
-                val imageUrl = item.poster?.let {
-                    "https://image.tmdb.org/t/p/w500$it"
-                }
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp)
-                        .clickable {
-                            if (item.type == "movie") {
-                                navigator.navigateToDetailsFilm(item.tmdbId.toInt())
-                            } else {
-                                navigator.navigateToDetailsSerie(item.tmdbId.toInt())
-                            }
-                        },
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
+
+        when {
+            uiState.isLoading && !viewModel.hasLoadedSuccessfully -> {
+                LoadingScreenState(
+                    modifier = Modifier.padding(paddingValues)
+                )
+            }
+
+            uiState.error != null && !viewModel.hasLoadedSuccessfully -> {
+                ErrorScreenState(
+                    message = uiState.error.toUserMessage(),
+                    onRetry = { viewModel.loadItems(listId) },
+                    modifier = Modifier.padding(paddingValues)
+                )
+            }
+
+            items.isEmpty() -> {
+                EmptyScreenState(
+                    title = "La lista está vacía",
+                    message = "Añade un título a la lista",
+                    modifier = Modifier.padding(paddingValues)
+                )
+            }
+
+            else -> {
+                LazyColumn(
+                    modifier = Modifier.padding(paddingValues)
                 ) {
-                    AsyncImage(
-                        model = imageUrl,
-                        contentDescription = "Poster",
-                        modifier = Modifier
-                            .width(60.dp)
-                            .aspectRatio(2f / 3f)
-                    )
-                    Text(
-                        text = "${item.title}",
-                        textAlign = TextAlign.Start,
-                        style = MaterialTheme.typography.bodyMedium
-                    )
-                    IconButton(
-                        onClick = {
-                            selectedListId = listId
-                            selectedItemId = item.id
-                            showDeleteDialog = true
+                    items(items) { item ->
+                        val imageUrl = item.poster?.let {
+                            "https://image.tmdb.org/t/p/w500$it"
                         }
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.icono_delete),
-                            contentDescription = "Delete item"
-                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(16.dp)
+                                .clickable {
+                                    if (item.type == "movie") {
+                                        navigator.navigateToDetailsFilm(item.tmdbId.toInt())
+                                    } else {
+                                        navigator.navigateToDetailsSerie(item.tmdbId.toInt())
+                                    }
+                                },
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            AsyncImage(
+                                model = imageUrl,
+                                contentDescription = "Poster",
+                                modifier = Modifier
+                                    .width(60.dp)
+                                    .aspectRatio(2f / 3f)
+                            )
+                            Text(
+                                text = item.title ?: "Sin título",
+                                textAlign = TextAlign.Start,
+                                style = MaterialTheme.typography.bodyMedium
+                            )
+                            IconButton(
+                                onClick = {
+                                    selectedListId = listId
+                                    selectedItemId = item.id
+                                    showDeleteDialog = true
+                                }
+                            ) {
+                                Icon(
+                                    painter = painterResource(R.drawable.icono_delete),
+                                    contentDescription = "Delete item"
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -141,8 +167,8 @@ fun ListItemsScreen(navigator: Navigator, listId: Long) {
 
     ConfirmationDialog(
         show = showDeleteDialog,
-        title = "Eliminar elemento",
-        message = "¿Seguro que quieres borrar el elememto?",
+        title = "Quitar de la lista",
+        message = "¿Quieres quitar este título de la lista?",
         onConfirm = {
             selectedListId?.let { listId ->
                 selectedItemId?.let { itemId ->

@@ -21,8 +21,20 @@ import com.zinemaapp.ui.navigation.navigator.Navigator
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
+private val mediaDateFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+
 @Composable
 fun MediaScreen(navigator: Navigator, media: Media, onLongClick: () -> Unit) {
+    val mediaTitle = when (media) {
+        is Media.MediaFilm -> {
+            media.film.title
+        }
+
+        is Media.MediaSerie -> {
+            media.serie.name
+        }
+    } ?: "Sin título"
+
     Box(
         modifier = Modifier
             .fillMaxWidth()
@@ -41,7 +53,8 @@ fun MediaScreen(navigator: Navigator, media: Media, onLongClick: () -> Unit) {
                 },
                 onLongClick = {
                     onLongClick()
-                }
+                },
+                onLongClickLabel = "Añadir a lista"
             )
     ) {
         Row(
@@ -57,7 +70,7 @@ fun MediaScreen(navigator: Navigator, media: Media, onLongClick: () -> Unit) {
                         media.serie.poster
                     }
                 },
-                contentDescription = "Poster",
+                contentDescription = "Póster de $mediaTitle",
                 modifier = Modifier
                     .width(70.dp)
                     .aspectRatio(2f / 3f)
@@ -71,43 +84,40 @@ fun MediaScreen(navigator: Navigator, media: Media, onLongClick: () -> Unit) {
                 verticalArrangement = Arrangement.Center,
                 horizontalAlignment = Alignment.Start,
             ) {
-                when (media) {
-                    is Media.MediaFilm -> media.film.title
-                    is Media.MediaSerie -> media.serie.name
-                }?.let {
-                    Text(
-                        text = it,
-                        style = MaterialTheme.typography.labelLarge
-                    )
-                }
+                Text(
+                    text = mediaTitle,
+                    style = MaterialTheme.typography.labelLarge
+                )
 
-                when (media) {
+                val mediaRating = when (media) {
                     is Media.MediaFilm -> media.film.rating
                     is Media.MediaSerie -> media.serie.rating
-                }?.let {
-                    Text(
-                        text = it.toString(),
-                        style = MaterialTheme.typography.labelSmall
-                    )
                 }
+                Text(
+                    text = mediaRating?.let { rating ->
+                        "⭐ $rating"
+                    } ?: "No disponible",
+                    style = MaterialTheme.typography.labelSmall
+                )
 
-                when (media) {
+                val formattedDate = when (media) {
                     is Media.MediaFilm -> media.film.releaseDate?.format(
-                        DateTimeFormatter.ofPattern(
-                            "dd/MM/yyyy"
-                        )
+                        mediaDateFormatter
                     )
 
-                    is Media.MediaSerie -> media.serie.firstAireDate?.let {
-                        LocalDate.parse(it).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"))
+                    is Media.MediaSerie -> media.serie.firstAireDate?.let { date ->
+                        runCatching {
+                            LocalDate.parse(date).format(mediaDateFormatter)
+                        }.getOrNull()
                     }
-                }.let {
-                    Text(
-                        text = it.toString(),
-                        style = MaterialTheme.typography.labelSmall
-                    )
-                }
+                } ?: "No disponible"
+
+                Text(
+                    text = formattedDate,
+                    style = MaterialTheme.typography.labelSmall
+                )
             }
         }
     }
 }
+
