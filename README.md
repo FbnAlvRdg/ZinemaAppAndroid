@@ -494,8 +494,6 @@ cd backend_springboot
 - Gestión centralizada de errores.
 - Persistencia local de sesión con DataStore.
 
-La configuración actual utiliza HTTP para desarrollo local. Una publicación real requeriría HTTPS y gestión segura de secretos.
-
 ---
 
 ## Alcance actual
@@ -506,7 +504,7 @@ Estas opciones son exclusivamente visuales:
 - Número de teléfono durante el registro.
 - Inicio de sesión con Google, Apple y X.
 
-El proyecto está preparado para demostración local y portfolio, no para distribución en producción.
+El proyecto está preparado para demostración local y portfolio.
 
 ---
 
@@ -528,4 +526,4 @@ Los datos y las imágenes de películas y series son proporcionados por [The Mov
 
 > This product uses the TMDB API but is not endorsed or certified by TMDB.
 
-Las imágenes se utilizan únicamente para mostrar el funcionamiento de este proyecto educativo y de portfolio.
+Las imágenes se utilizan únicamente para mostrar el funcionamiento de este proyecto de portfolio.
